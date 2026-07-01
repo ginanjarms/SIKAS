@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIKAS — Sistem Akuntansi Lengkap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#1e3a5f', 700: '#162d4a', 800: '#0f2035', 900: '#091525' },
+            emerald: { 400: '#34d399', 500: '#10b981', 600: '#059669' },
+            crimson: { 400: '#f87171', 500: '#ef4444', 600: '#dc2626' }
+          },
+          fontFamily: { jakarta: ['"Plus Jakarta Sans"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f0f4f8; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f2035; }
+    ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 3px; }
+    .page-section { display: none; opacity: 0; transform: translateY(12px); transition: opacity 0.35s ease, transform 0.35s ease; }
+    .page-section.active { display: block; opacity: 1; transform: translateY(0); }
+    .nav-item { transition: all 0.2s ease; border-left: 3px solid transparent; cursor: pointer; }
+    .nav-item.active { background: rgba(255,255,255,0.1); border-left-color: #10b981; color: #fff; }
+    .nav-item:hover:not(.active) { background: rgba(255,255,255,0.06); border-left-color: rgba(255,255,255,0.3); }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04); }
+    .stat-card { position: relative; overflow: hidden; padding: 14px 18px !important; border-radius: 14px; }
+    .stat-card .stat-value { font-size: 1.25rem; font-weight: 700; }
+    .btn-primary { background: linear-gradient(135deg, #1e3a5f 0%, #162d4a 100%); color: #fff; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(14,30,54,0.35); }
+    .btn-success { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #fff; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-success:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(5,150,105,0.35); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #fff; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-danger:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(220,38,38,0.35); }
+    .btn-excel { background: linear-gradient(135deg, #217346 0%, #1a6e3a 100%); color: #fff; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-excel:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(33,115,70,0.35); }
+    .btn-gsheet { background: linear-gradient(135deg, #0F9D58 0%, #0b7e48 100%); color: #fff; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-gsheet:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(15,157,88,0.35); }
+    .btn-pdf { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #fff; transition: all 0.2s ease; border: none; cursor: pointer; }
+    .btn-pdf:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(220,38,38,0.35); }
+    .btn-logout { background: transparent; border: 1.5px solid #e2e8f0; color: #475569; transition: all 0.2s ease; cursor: pointer; }
+    .btn-logout:hover { background: #fee2e2; border-color: #f87171; color: #dc2626; }
+    .input-field { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; transition: border-color 0.2s, box-shadow 0.2s; outline: none; width: 100%; background: #fff; }
+    .input-field:focus { border-color: #1e3a5f; box-shadow: 0 0 0 3px rgba(30,58,95,0.08); }
+    .input-field-sm { padding: 6px 12px; font-size: 12px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 1000; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 20px; padding: 32px; width: 100%; max-width: 520px; box-shadow: 0 25px 60px rgba(0,0,0,0.2); animation: modalIn 0.3s ease; max-height: 90vh; overflow-y: auto; }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .sidebar-logo-glow { box-shadow: 0 0 30px rgba(16,185,129,0.3); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 1.8s infinite; display: inline-block; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.8); } }
+    @media (max-width: 768px) { #sidebar { transform: translateX(-100%); position: fixed; z-index: 200; transition: transform 0.3s; } #sidebar.open { transform: translateX(0); } #overlay-mobile { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; } #overlay-mobile.open { display: block; } }
+    .ledger-group { border-left: 3px solid #1e3a5f; margin-bottom: 20px; }
+    .ledger-group-header { background: #f1f5f9; padding: 10px 16px; border-radius: 8px 8px 0 0; font-weight: 700; color: #0f2035; }
+    .number-positive { color: #059669; font-weight: 700; }
+    .number-negative { color: #dc2626; font-weight: 700; }
+    .number-neutral { color: #1e3a5f; font-weight: 700; }
+    .period-btn { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; border: 1.5px solid #e2e8f0; background: transparent; color: #64748b; cursor: pointer; transition: all 0.2s; }
+    .period-btn.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+    .period-btn:hover:not(.active) { background: #f1f5f9; }
+    .report-header { border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .report-date-badge { font-size: 11px; background: #f1f5f9; padding: 2px 12px; border-radius: 20px; color: #64748b; }
+    .export-btn-sm { padding: 3px 10px; border-radius: 6px; font-size: 10px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
+    .filter-date-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-date-group label { font-size: 12px; font-weight: 600; color: #475569; }
+    .filter-date-group input[type="date"] { padding: 4px 10px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 12px; }
+    .login-wrapper { background: #fff; border-radius: 32px; padding: 40px 32px; box-shadow: 0 8px 48px rgba(0,0,0,0.08); position: relative; }
+    .login-wrapper::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #10b981, #059669, #1e3a5f); opacity: 0.6; }
+    .toggle-password { background: none; border: none; color: #94a3b8; cursor: pointer; padding: 4px; }
+    .error-message { background: #fee2e2; color: #991b1b; padding: 10px 14px; border-radius: 10px; font-size: 13px; display: none; align-items: center; gap: 8px; border-left: 3px solid #dc2626; }
+    .error-message.show { display: flex; }
+    .hero-gradient { background: linear-gradient(135deg, #0f2035 0%, #1e3a5f 100%); }
+    .feature-card { transition: all 0.3s ease; }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+    .btn-outline { background: transparent; border: 1.5px solid #1e3a5f; color: #1e3a5f; transition: all 0.2s ease; cursor: pointer; }
+    .btn-outline:hover { background: #1e3a5f; color: #fff; }
+    .account-type-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!--  LANDING PAGE -->
+<!-- ============================================================ -->
+<div id="landingPage" class="page-section active">
+  <!-- Hero -->
+  <section class="hero-gradient text-white min-h-screen flex items-center relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+    <div class="container mx-auto px-6 md:px-12 relative z-10 py-16">
+      <div class="max-w-3xl">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <span class="text-2xl font-extrabold">SIKAS</span>
+          <span class="text-emerald-400 font-semibold text-sm">Sistem Akuntansi</span>
+        </div>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-4">
+          Kelola Keuangan Bisnis Anda <br /><span class="text-emerald-400">Dengan Mudah & Akurat</span>
+        </h1>
+        <p class="text-lg md:text-xl text-white/70 max-w-2xl mb-8">
+          SIKAS membantu Anda memantau pemasukan, pengeluaran, laba rugi, dan neraca secara real-time.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <button onclick="showLoginPage()" class="btn-success px-8 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+            Mulai Sekarang
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <a href="#fitur" class="btn-outline border-white text-white hover:bg-white hover:text-navy-800 px-8 py-3 rounded-xl text-sm font-semibold inline-flex items-center gap-2">Lihat Fitur</a>
+        </div>
+        <div class="mt-12 flex items-center gap-6 text-sm text-white/50">
+          <span class="flex items-center gap-1.5"><span class="pulse-dot"></span> 100% Gratis</span>
+          <span class="flex items-center gap-1.5"><span class="pulse-dot"></span> Data Lokal</span>
+          <span class="flex items-center gap-1.5"><span class="pulse-dot"></span> Tanpa Instalasi</span>
+        </div>
+      </div>
+    </div>
+    <div class="absolute bottom-0 right-0 w-1/2 h-1/2 bg-emerald-500/5 rounded-full blur-3xl -mr-20 -mb-20"></div>
+    <div class="absolute top-20 right-20 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl"></div>
+  </section>
+
+  <!-- Fitur -->
+  <section id="fitur" class="py-16 md:py-24 bg-white">
+    <div class="container mx-auto px-6 md:px-12">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-4 py-1.5 rounded-full uppercase tracking-wider">Fitur Unggulan</span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-navy-800 mt-4">Semua yang Anda Butuhkan</h2>
+        <p class="text-gray-500 mt-3">Kelola keuangan bisnis Anda dengan sistem akuntansi yang lengkap dan mudah digunakan.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Fitur cards -->
+        <div class="feature-card bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-all">
+          <div class="w-14 h-14 rounded-xl bg-emerald-100 flex items-center justify-center mx-auto mb-4">
+            <svg width="28" height="28" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </div>
+          <h3 class="font-bold text-navy-800 text-lg mb-2">Dashboard Real-time</h3>
+          <p class="text-gray-500 text-sm">Lihat ringkasan keuangan Anda secara instan dengan grafik dan statistik yang informatif.</p>
+        </div>
+        <div class="feature-card bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-all">
+          <div class="w-14 h-14 rounded-xl bg-blue-100 flex items-center justify-center mx-auto mb-4">
+            <svg width="28" height="28" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          </div>
+          <h3 class="font-bold text-navy-800 text-lg mb-2">Transaksi Debit = Kredit</h3>
+          <p class="text-gray-500 text-sm">Setiap transaksi otomatis menyeimbangkan debit dan kredit sesuai prinsip akuntansi.</p>
+        </div>
+        <div class="feature-card bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-all">
+          <div class="w-14 h-14 rounded-xl bg-purple-100 flex items-center justify-center mx-auto mb-4">
+            <svg width="28" height="28" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><line x1="12" y1="7" x2="16" y2="7"/><line x1="12" y1="11" x2="16" y2="11"/><line x1="12" y1="15" x2="16" y2="15"/></svg>
+          </div>
+          <h3 class="font-bold text-navy-800 text-lg mb-2">Buku Besar Otomatis</h3>
+          <p class="text-gray-500 text-sm">Buku besar terisi otomatis dari setiap transaksi dengan saldo berjalan per akun.</p>
+        </div>
+        <div class="feature-card bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-all">
+          <div class="w-14 h-14 rounded-xl bg-amber-100 flex items-center justify-center mx-auto mb-4">
+            <svg width="28" height="28" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <h3 class="font-bold text-navy-800 text-lg mb-2">Laba Rugi & Neraca</h3>
+          <p class="text-gray-500 text-sm">Laporan laba rugi dan neraca tersedia secara otomatis dengan filter periode.</p>
+        </div>
+        <div class="feature-card bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-all">
+          <div class="w-14 h-14 rounded-xl bg-rose-100 flex items-center justify-center mx-auto mb-4">
+            <svg width="28" height="28" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <h3 class="font-bold text-navy-800 text-lg mb-2">Ekspor Laporan</h3>
+          <p class="text-gray-500 text-sm">Ekspor data transaksi, buku besar, laba rugi, dan neraca ke Excel, PDF, atau Google Sheets.</p>
+        </div>
+        <div class="feature-card bg-gray-50 rounded-2xl p-6 text-center hover:shadow-lg transition-all">
+          <div class="w-14 h-14 rounded-xl bg-cyan-100 flex items-center justify-center mx-auto mb-4">
+            <svg width="28" height="28" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3 class="font-bold text-navy-800 text-lg mb-2">Manajemen Akun</h3>
+          <p class="text-gray-500 text-sm">Buat, edit, dan hapus akun sesuai chart of accounts Anda dengan mudah.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-navy-800 py-16">
+    <div class="container mx-auto px-6 md:px-12 text-center">
+      <h2 class="text-3xl font-extrabold text-white">Siap Mengelola Keuangan dengan Lebih Baik?</h2>
+      <p class="text-white/60 mt-3 max-w-2xl mx-auto">Mulai gunakan SIKAS sekarang dan rasakan kemudahan mengelola keuangan bisnis Anda.</p>
+      <button onclick="showLoginPage()" class="inline-block mt-6 btn-success px-8 py-3 rounded-xl text-sm font-semibold">Login & Mulai</button>
+    </div>
+  </section>
+
+  <footer class="bg-white border-t border-gray-100 py-8">
+    <div class="container mx-auto px-6 md:px-12 text-center text-sm text-gray-400">
+      <p>&copy; 2025 SIKAS — Sistem Akuntansi. All rights reserved.</p>
+      <p class="mt-1">Dibuat dengan ❤️ untuk kemudahan pengelolaan keuangan.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================ -->
+<!--  LOGIN PAGE -->
+<!-- ============================================================ -->
+<div id="loginPage" class="page-section" style="min-height:100vh;display:none;align-items:center;justify-content:center;background:#f8fafc;padding:20px;">
+  <div class="login-wrapper w-full max-w-md">
+    <div class="text-center mb-6">
+      <div class="flex justify-center gap-2 items-center mb-2">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #10b981, #059669);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <span class="text-2xl font-extrabold text-navy-800">SIKAS</span>
+        <span class="text-emerald-500 text-sm font-semibold">Sistem Akuntansi</span>
+      </div>
+      <p class="text-gray-500 text-sm">Masuk ke dashboard keuangan Anda</p>
+    </div>
+
+    <div id="loginError" class="error-message">
+      <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="loginErrorText">Email atau kata sandi salah.</span>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+      <div class="mb-4">
+        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Alamat Email</label>
+        <input type="email" id="emailInput" class="input-field" placeholder="admin@akuntansi.com" value="admin@akuntansi.com" required />
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Kata Sandi</label>
+        <div class="relative">
+          <input type="password" id="passwordInput" class="input-field" placeholder="Masukkan kata sandi" value="admin123" required />
+          <button type="button" class="toggle-password absolute right-3 top-1/2 -translate-y-1/2" id="togglePasswordBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="eyeIcon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex justify-between items-center mb-6 text-sm">
+        <label class="flex items-center gap-2 text-gray-600"><input type="checkbox" checked /> Ingat saya</label>
+        <a href="#" onclick="alert('Hubungi admin untuk reset password.'); return false;" class="text-navy-600 font-semibold hover:underline">Lupa password?</a>
+      </div>
+      <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="9" y2="12"/></svg>
+        Masuk
+      </button>
+    </form>
+
+    <div class="flex items-center gap-4 my-6">
+      <div class="flex-1 h-px bg-gray-200"></div>
+      <span class="text-xs text-gray-400 font-medium uppercase">atau</span>
+      <div class="flex-1 h-px bg-gray-200"></div>
+    </div>
+
+    <button onclick="handleGoogleLogin()" class="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors text-sm font-semibold text-gray-700">
+      <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><path d="M44.5 20.5H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z" fill="#4285F4"/><path d="M6.3 14.6l7.4 5.4C15.3 16.2 19.3 14 24 14c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 16.4 2 9.8 6.4 6.3 14.6z" fill="#34A853"/><path d="M24 44c5.6 0 10.6-2.1 14.5-5.5l-6.9-5.9C29.4 34.7 26.8 36 24 36c-5.1 0-9.4-3.1-11.2-7.6l-7.3 5.6C9.3 40.8 16 44 24 44z" fill="#FBBC05"/><path d="M44.5 20.5H24v8.5h11.8c-.6 2.5-1.9 4.7-3.8 6.3l6.9 5.9c4.1-3.8 6.6-9.3 6.6-15.7 0-1.3-.2-2.7-.5-4z" fill="#EA4335"/></svg>
+      Masuk dengan Google
+    </button>
+
+    <p class="text-center text-sm text-gray-500 mt-6">
+      Belum punya akun? <a href="#" onclick="alert('Silakan hubungi administrator.'); return false;" class="text-navy-600 font-semibold hover:underline">Hubungi admin</a>
+    </p>
+    <div class="text-center text-xs text-gray-400 mt-4 flex items-center justify-center gap-1.5">
+      <span class="pulse-dot"></span> Sistem aman & terenkripsi
+    </div>
+    <button onclick="showLandingPage()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xs font-medium bg-gray-100 px-3 py-1 rounded-full">Kembali</button>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  DASHBOARD -->
+<!-- ============================================================ -->
+<div id="dashboardPage" class="page-section" style="display:none;">
+  <div id="overlay-mobile" onclick="toggleSidebar()"></div>
+  <div class="flex min-h-screen">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-64 min-h-screen flex flex-col" style="background: linear-gradient(180deg, #091525 0%, #0f2035 40%, #162d4a 100%);">
+      <div class="p-6 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl sidebar-logo-glow flex items-center justify-center" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div><div class="text-white font-bold text-base leading-tight">SIKAS</div><div class="text-white/40 text-xs">Sistem Akuntansi</div></div>
+        </div>
+      </div>
+      <nav class="flex-1 p-4 space-y-1">
+        <div class="text-white/30 text-xs font-semibold uppercase tracking-widest px-3 py-2 mb-1">Menu Utama</div>
+        <a href="#" class="nav-item active flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('dashboard', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+        <a href="#" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('transactions', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>Transaksi</a>
+        <a href="#" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('ledger', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><line x1="12" y1="7" x2="16" y2="7"/><line x1="12" y1="11" x2="16" y2="11"/><line x1="12" y1="15" x2="16" y2="15"/></svg>Buku Besar</a>
+        <a href="#" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('laba-rugi', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Laba Rugi</a>
+        <a href="#" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('neraca', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Neraca</a>
+        <a href="#" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('accounts', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/><polyline points="9 9 10 9 12 9"/></svg>Manajemen Akun</a>
+        <div class="text-white/30 text-xs font-semibold uppercase tracking-widest px-3 py-2 mt-4 mb-1">Laporan</div>
+        <a href="#" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('reports-export', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Unduhan Laporan</a>
+        <div class="text-white/30 text-xs font-semibold uppercase tracking-widest px-3 py-2 mt-4 mb-1">Sistem</div>
+        <a href="#" class="nav-item flex items-center gap-3 px-3 py-3 rounded-xl text-white/70 text-sm font-medium" onclick="switchPage('settings', this)"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Pengaturan</a>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold" style="background: linear-gradient(135deg, #10b981, #059669);">A</div>
+          <div><div class="text-white text-sm font-semibold">Admin</div><div class="text-white/40 text-xs flex items-center gap-1.5"><span class="pulse-dot"></span>Online</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-content" class="flex-1 flex flex-col ml-0 md:ml-0" style="min-width:0;">
+      <header class="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center gap-4">
+          <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors">
+            <svg width="20" height="20" fill="none" stroke="#1e3a5f" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div><h1 id="page-title" class="text-xl font-bold text-navy-800" style="color:#0f2035;">Dashboard</h1><p id="page-subtitle" class="text-xs text-gray-400 font-medium">Ringkasan keuangan bisnis Anda</p></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right hidden sm:block"><div class="text-xs text-gray-400">Periode</div><div class="text-sm font-semibold text-navy-700" style="color:#162d4a;" id="current-period-display"></div></div>
+          <button onclick="openAddTransactionModal()" class="btn-primary px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span class="hidden sm:inline">Tambah Transaksi</span>
+          </button>
+          <button onclick="logout()" class="btn-logout px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-colors">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 md:p-6 overflow-auto" id="appContent">
+        <!-- ======= INI ADALAH KONTEN DASHBOARD ======= -->
+        <!-- Semua section di dalam sini akan di-render oleh JavaScript -->
+        <div id="dashboardContent">
+          <!-- DASHBOARD SECTION -->
+          <div id="page-dashboard" class="page-section active">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="text-xs font-semibold text-gray-500">Periode:</span>
+              <button class="period-btn" data-dash="today" onclick="setDashPeriod('today')">Hari Ini</button>
+              <button class="period-btn" data-dash="week" onclick="setDashPeriod('week')">Minggu Ini</button>
+              <button class="period-btn active" data-dash="month" onclick="setDashPeriod('month')">Bulan Ini</button>
+              <button class="period-btn" data-dash="year" onclick="setDashPeriod('year')">Tahun Ini</button>
+              <button class="period-btn" data-dash="all" onclick="setDashPeriod('all')">Semua</button>
+              <span class="text-xs text-gray-400 mx-1">|</span>
+              <div class="filter-date-group">
+                <label>Dari</label>
+                <input type="date" id="dash-start" class="input-field-sm" />
+                <label>Sampai</label>
+                <input type="date" id="dash-end" class="input-field-sm" />
+                <button onclick="applyDashCustom()" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">Terapkan</button>
+              </div>
+              <span class="text-xs text-gray-400 ml-2" id="dash-period-range"></span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <div class="stat-card card" style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2035 100%);">
+                <div class="flex items-center justify-between mb-1"><span class="text-white/60 text-[10px] font-semibold uppercase tracking-wider">Pemasukan</span><div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: rgba(16,185,129,0.2);"><svg width="14" height="14" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div></div>
+                <div class="stat-value text-white text-base mb-0.5" id="stat-income">Rp 0</div>
+                <div class="text-[10px] text-emerald-400 font-medium" id="stat-income-count">0 tx</div>
+              </div>
+              <div class="stat-card card" style="background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);">
+                <div class="flex items-center justify-between mb-1"><span class="text-white/60 text-[10px] font-semibold uppercase tracking-wider">Pengeluaran</span><div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: rgba(239,68,68,0.2);"><svg width="14" height="14" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div></div>
+                <div class="stat-value text-white text-base mb-0.5" id="stat-expense">Rp 0</div>
+                <div class="text-[10px] text-red-300 font-medium" id="stat-expense-count">0 tx</div>
+              </div>
+              <div class="stat-card card" style="background: linear-gradient(135deg, #065f46 0%, #022c22 100%);">
+                <div class="flex items-center justify-between mb-1"><span class="text-white/60 text-[10px] font-semibold uppercase tracking-wider">Laba</span><div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: rgba(16,185,129,0.2);"><svg width="14" height="14" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div></div>
+                <div class="stat-value text-white text-base mb-0.5" id="stat-profit">Rp 0</div>
+                <div class="text-[10px] text-emerald-300 font-medium" id="stat-margin">0%</div>
+              </div>
+              <div class="stat-card card" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+                <div class="flex items-center justify-between mb-1"><span class="text-white/60 text-[10px] font-semibold uppercase tracking-wider">Transaksi</span><div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: rgba(99,102,241,0.2);"><svg width="14" height="14" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/></svg></div></div>
+                <div class="stat-value text-white text-base mb-0.5" id="stat-total-tx">0</div>
+                <div class="text-[10px] text-indigo-300 font-medium" id="stat-period-label">Semua</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+              <div class="card p-4 lg:col-span-2"><div class="flex items-center justify-between mb-3"><div><h3 class="font-bold text-sm text-navy-900">Grafik Keuangan</h3><p class="text-[10px] text-gray-400">Pemasukan vs Pengeluaran</p></div></div><canvas id="mainChart" height="160"></canvas></div>
+              <div class="card p-4"><div class="mb-3"><h3 class="font-bold text-sm text-navy-900">Distribusi</h3><p class="text-[10px] text-gray-400">Top 5 pengeluaran</p></div><canvas id="donutChart" height="140"></canvas><div id="donut-legend" class="mt-3 space-y-1 text-xs"></div></div>
+            </div>
+
+            <div class="card p-4"><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm" style="color:#0f2035;">Transaksi Terbaru</h3><button onclick="switchPage('transactions', document.querySelectorAll('.nav-item')[1])" class="text-[10px] font-semibold text-emerald-600 hover:text-emerald-700">Lihat Semua</button></div><div id="recent-transactions" class="space-y-1.5"></div></div>
+          </div>
+
+          <!-- TRANSACTIONS SECTION -->
+          <div id="page-transactions" class="page-section">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 class="font-bold text-base" style="color:#0f2035;">Manajemen Transaksi</h3>
+              <div class="flex gap-2">
+                <button onclick="exportTransactionsCSV()" class="export-btn-sm btn-excel" style="padding:4px 12px;font-size:11px;border-radius:8px;">📊 Excel</button>
+                <button onclick="exportTransactionsPDF()" class="export-btn-sm btn-pdf" style="padding:4px 12px;font-size:11px;border-radius:8px;">📄 PDF</button>
+              </div>
+            </div>
+            <div class="card p-5 mb-4">
+              <h3 class="font-bold text-base mb-4" style="color:#0f2035;">Input Transaksi (Debit = Kredit)</h3>
+              <form id="txForm" onsubmit="addTransaction(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mb-3">
+                  <div><label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal *</label><input type="date" id="tx-date" class="input-field" required /></div>
+                  <div><label class="block text-xs font-semibold text-gray-600 mb-1">Deskripsi *</label><input type="text" id="tx-desc" class="input-field" placeholder="Deskripsi..." required /></div>
+                  <div><label class="block text-xs font-semibold text-gray-600 mb-1">Jumlah (Rp) *</label><input type="number" id="tx-amount" class="input-field" placeholder="0" min="0" required /></div>
+                  <div><label class="block text-xs font-semibold text-gray-600 mb-1">Akun Debit *</label><select id="tx-debit" class="input-field" required><option value="">-- Pilih Debit --</option></select></div>
+                  <div><label class="block text-xs font-semibold text-gray-600 mb-1">Akun Kredit *</label><select id="tx-credit" class="input-field" required><option value="">-- Pilih Kredit --</option></select></div>
+                  <div><label class="block text-xs font-semibold text-gray-600 mb-1">Kategori</label><input type="text" id="tx-category" class="input-field" placeholder="e.g. Penjualan, Gaji..." /></div>
+                </div>
+                <div class="flex gap-3 flex-wrap"><button type="submit" class="btn-success px-5 py-2 rounded-xl text-sm font-semibold">Simpan</button><button type="reset" class="px-5 py-2 rounded-xl text-sm font-semibold border-2 border-gray-200 text-gray-600 hover:bg-gray-50">Reset</button></div>
+              </form>
+            </div>
+            <div class="card p-3 mb-4">
+              <div class="flex flex-wrap gap-2 items-center">
+                <div class="flex-1 min-w-40"><input type="text" id="search-tx" class="input-field text-sm" placeholder="Cari..." oninput="renderTransactions()" /></div>
+                <select id="filter-type" class="input-field w-auto min-w-32 text-sm" onchange="renderTransactions()"><option value="">Semua Jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select>
+                <select id="filter-month" class="input-field w-auto min-w-36 text-sm" onchange="renderTransactions()"><option value="">Semua Bulan</option><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option><option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option></select>
+                <select id="sort-tx" class="input-field w-auto min-w-40 text-sm" onchange="renderTransactions()"><option value="date-desc">Terbaru</option><option value="date-asc">Terlama</option><option value="amount-desc">Terbesar</option><option value="amount-asc">Terkecil</option></select>
+                <button onclick="deleteAllTransactions()" class="btn-danger px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>Hapus Semua</button>
+              </div>
+            </div>
+            <div class="card overflow-hidden">
+              <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;"><th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal</th><th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Deskripsi</th><th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Kategori</th><th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Debit</th><th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Kredit</th><th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Jumlah</th><th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th></tr></thead><tbody id="tx-tbody"></tbody></table></div>
+              <div id="tx-empty" class="py-12 text-center text-gray-400 hidden"><p class="font-medium text-sm">Tidak ada transaksi</p></div>
+              <div class="px-4 py-2 border-t border-gray-100 flex items-center justify-between flex-wrap gap-2"><span class="text-xs text-gray-400" id="tx-count-label">0 transaksi</span><span class="text-xs font-semibold" id="tx-total-label" style="color:#0f2035;"></span></div>
+            </div>
+          </div>
+
+          <!-- LEDGER SECTION -->
+          <div id="page-ledger" class="page-section">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 class="font-bold text-base" style="color:#0f2035;">Buku Besar</h3>
+              <div class="flex gap-2">
+                <button onclick="exportLedgerCSV()" class="export-btn-sm btn-excel" style="padding:4px 12px;font-size:11px;border-radius:8px;">📊 Excel</button>
+                <button onclick="exportLedgerPDF()" class="export-btn-sm btn-pdf" style="padding:4px 12px;font-size:11px;border-radius:8px;">📄 PDF</button>
+              </div>
+            </div>
+            <div class="card p-3 mb-4">
+              <div class="flex flex-wrap gap-2 items-center">
+                <div class="flex-1 min-w-40"><select id="ledger-account-filter" class="input-field text-sm" onchange="renderLedger()"><option value="">Semua Akun</option></select></div>
+                <select id="ledger-month-filter" class="input-field w-auto min-w-36 text-sm" onchange="renderLedger()"><option value="">Semua Bulan</option><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option><option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option></select>
+                <button onclick="renderLedger()" class="btn-primary px-4 py-1.5 rounded-lg text-sm font-semibold">Filter</button>
+                <button onclick="renderLedger()" class="btn-success px-4 py-1.5 rounded-lg text-sm font-semibold">Refresh</button>
+              </div>
+            </div>
+            <div class="card overflow-hidden"><div class="p-4 border-b border-gray-100 flex items-center justify-between"><h3 class="font-bold text-base" style="color:#0f2035;">Buku Besar</h3><span class="text-xs text-gray-400" id="ledger-count"></span></div><div id="ledger-container" class="p-4"></div></div>
+          </div>
+
+          <!-- LABA RUGI SECTION -->
+          <div id="page-laba-rugi" class="page-section">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><h3 class="font-bold text-base" style="color:#0f2035;">Laporan Laba Rugi</h3><p class="text-xs text-gray-400" id="lr-period-label">Periode: Semua</p></div>
+              <div class="flex gap-2">
+                <button onclick="exportIncomeStatementCSV()" class="export-btn-sm btn-excel" style="padding:4px 12px;font-size:11px;border-radius:8px;">📊 Excel</button>
+                <button onclick="exportIncomeStatementPDF()" class="export-btn-sm btn-pdf" style="padding:4px 12px;font-size:11px;border-radius:8px;">📄 PDF</button>
+              </div>
+            </div>
+            <div class="card p-3 mb-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="text-xs font-semibold text-gray-600">Periode:</span>
+                <button class="period-btn" data-lr="today" onclick="setLRPeriod('today')">Hari Ini</button>
+                <button class="period-btn" data-lr="week" onclick="setLRPeriod('week')">Minggu Ini</button>
+                <button class="period-btn active" data-lr="month" onclick="setLRPeriod('month')">Bulan Ini</button>
+                <button class="period-btn" data-lr="year" onclick="setLRPeriod('year')">Tahun Ini</button>
+                <button class="period-btn" data-lr="all" onclick="setLRPeriod('all')">Semua</button>
+                <span class="text-xs text-gray-400 mx-1">|</span>
+                <div class="filter-date-group">
+                  <label>Dari</label>
+                  <input type="date" id="lr-start" class="input-field-sm" />
+                  <label>Sampai</label>
+                  <input type="date" id="lr-end" class="input-field-sm" />
+                  <button onclick="applyLRCustom()" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">Terapkan</button>
+                </div>
+                <span class="text-xs text-gray-400" id="lr-range-label"></span>
+              </div>
+            </div>
+            <div class="card p-5">
+              <div class="report-header">
+                <div class="flex items-center gap-2"><span class="text-lg font-bold" style="color:#0f2035;">Laporan Laba Rugi</span><span class="report-date-badge" id="lr-badge">Semua Periode</span></div>
+                <div class="text-xs text-gray-400" id="lr-date-detail"></div>
+              </div>
+              <div id="income-statement-content" class="space-y-3 max-w-2xl mx-auto">
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Pendapatan</div>
+                  <div id="lr-income-list" class="space-y-2"></div>
+                  <div class="flex justify-between pt-2 mt-2 border-t border-gray-200 font-bold text-sm"><span>Total Pendapatan</span><span class="number-positive" id="lr-total-income">Rp 0</span></div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Beban</div>
+                  <div id="lr-expense-list" class="space-y-2"></div>
+                  <div class="flex justify-between pt-2 mt-2 border-t border-gray-200 font-bold text-sm"><span>Total Beban</span><span class="number-negative" id="lr-total-expense">Rp 0</span></div>
+                </div>
+                <div class="rounded-xl p-4 flex justify-between items-center" style="background:#d1fae5" id="lr-result-box">
+                  <span class="font-bold text-sm" style="color:#0f2035;">LABA BERSIH</span>
+                  <span class="text-lg font-extrabold text-emerald-600" id="lr-net-profit">Rp 0</span>
+                </div>
+                <div class="text-center text-xs text-gray-400 mt-2">✅ Pendapatan - Beban = Laba</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NERACA SECTION -->
+          <div id="page-neraca" class="page-section">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><h3 class="font-bold text-base" style="color:#0f2035;">Neraca</h3><p class="text-xs text-gray-400" id="neraca-period-label">Per: Semua periode</p></div>
+              <div class="flex gap-2">
+                <button onclick="exportBalanceSheetCSV()" class="export-btn-sm btn-excel" style="padding:4px 12px;font-size:11px;border-radius:8px;">📊 Excel</button>
+                <button onclick="exportBalanceSheetPDF()" class="export-btn-sm btn-pdf" style="padding:4px 12px;font-size:11px;border-radius:8px;">📄 PDF</button>
+              </div>
+            </div>
+            <div class="card p-3 mb-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="text-xs font-semibold text-gray-600">Periode:</span>
+                <button class="period-btn" data-neraca="today" onclick="setNeracaPeriod('today')">Hari Ini</button>
+                <button class="period-btn" data-neraca="week" onclick="setNeracaPeriod('week')">Minggu Ini</button>
+                <button class="period-btn active" data-neraca="month" onclick="setNeracaPeriod('month')">Bulan Ini</button>
+                <button class="period-btn" data-neraca="year" onclick="setNeracaPeriod('year')">Tahun Ini</button>
+                <button class="period-btn" data-neraca="all" onclick="setNeracaPeriod('all')">Semua</button>
+                <span class="text-xs text-gray-400 mx-1">|</span>
+                <div class="filter-date-group">
+                  <label>Dari</label>
+                  <input type="date" id="neraca-start" class="input-field-sm" />
+                  <label>Sampai</label>
+                  <input type="date" id="neraca-end" class="input-field-sm" />
+                  <button onclick="applyNeracaCustom()" class="btn-primary px-3 py-1 rounded-lg text-xs font-semibold">Terapkan</button>
+                </div>
+                <span class="text-xs text-gray-400" id="neraca-range-label"></span>
+              </div>
+            </div>
+            <div class="card p-5">
+              <div class="report-header">
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl">⚖️</span>
+                  <span class="text-lg font-bold" style="color:#0f2035;">Neraca</span>
+                  <span class="report-date-badge" id="neraca-badge">Semua Periode</span>
+                </div>
+                <div class="text-xs text-gray-400" id="neraca-date-detail"></div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">🏦 AKTIVA (ASET)</div>
+                  <div id="neraca-asset-list" class="space-y-2"></div>
+                  <div class="flex justify-between pt-2 mt-2 border-t border-gray-200 font-bold text-sm"><span>TOTAL AKTIVA</span><span class="number-neutral" id="neraca-total-asset">Rp 0</span></div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">📋 PASIVA</div>
+                  <div id="neraca-liability-list" class="space-y-2"></div>
+                  <div id="neraca-equity-list" class="space-y-2 mt-2 border-t border-gray-200 pt-2"></div>
+                  <div class="flex justify-between pt-2 mt-2 border-t border-gray-200 font-bold text-sm"><span>TOTAL PASIVA</span><span class="number-neutral" id="neraca-total-pasiva">Rp 0</span></div>
+                </div>
+              </div>
+              <div class="mt-4 p-3 rounded-xl flex justify-between items-center" style="background:#dbeafe">
+                <span class="font-bold text-sm" style="color:#0f2035;">⚖️ AKTIVA = PASIVA</span>
+                <span class="text-base font-extrabold text-blue-700" id="neraca-balance-status">Rp 0 = Rp 0 ✅</span>
+              </div>
+              <div class="mt-2 text-center text-xs text-gray-400" id="neraca-balance-message">✅ BALANCE</div>
+            </div>
+          </div>
+
+          <!-- ACCOUNTS SECTION -->
+          <div id="page-accounts" class="page-section">
+            <div class="flex justify-between items-center mb-4"><div></div><button onclick="openAddAccountModal()" class="btn-primary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Tambah Akun</button></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="accounts-grid"></div>
+          </div>
+
+          <!-- REPORTS EXPORT SECTION -->
+          <div id="page-reports-export" class="page-section">
+            <div class="max-w-4xl mx-auto space-y-4">
+              <div class="bg-white rounded-2xl shadow-md p-6">
+                <h2 class="text-xl font-bold" style="color:#0f2035;">📥 Unduhan Laporan</h2>
+                <p class="text-sm text-gray-500 mt-1">Ekspor semua laporan ke berbagai format</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                  <div class="border rounded-xl p-4 hover:shadow-md transition-shadow">
+                    <h3 class="font-semibold text-gray-800">📋 Laporan Transaksi</h3>
+                    <p class="text-xs text-gray-400 mt-1">Semua data transaksi</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      <button onclick="exportTransactionsCSV()" class="btn-excel px-4 py-1.5 rounded-lg text-sm font-semibold">Excel</button>
+                      <button onclick="exportTransactionsPDF()" class="btn-pdf px-4 py-1.5 rounded-lg text-sm font-semibold">PDF</button>
+                      <button onclick="exportTransactionsGSheet()" class="btn-gsheet px-4 py-1.5 rounded-lg text-sm font-semibold">Google Sheets</button>
+                    </div>
+                  </div>
+                  <div class="border rounded-xl p-4 hover:shadow-md transition-shadow">
+                    <h3 class="font-semibold text-gray-800">📕 Buku Besar</h3>
+                    <p class="text-xs text-gray-400 mt-1">Buku Besar per akun</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      <button onclick="exportLedgerCSV()" class="btn-excel px-4 py-1.5 rounded-lg text-sm font-semibold">Excel</button>
+                      <button onclick="exportLedgerPDF()" class="btn-pdf px-4 py-1.5 rounded-lg text-sm font-semibold">PDF</button>
+                      <button onclick="exportLedgerGSheet()" class="btn-gsheet px-4 py-1.5 rounded-lg text-sm font-semibold">Google Sheets</button>
+                    </div>
+                  </div>
+                  <div class="border rounded-xl p-4 hover:shadow-md transition-shadow">
+                    <h3 class="font-semibold text-gray-800">📈 Laporan Laba Rugi</h3>
+                    <p class="text-xs text-gray-400 mt-1">Pendapatan - Beban = Laba</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      <button onclick="exportIncomeStatementCSV()" class="btn-excel px-4 py-1.5 rounded-lg text-sm font-semibold">Excel</button>
+                      <button onclick="exportIncomeStatementPDF()" class="btn-pdf px-4 py-1.5 rounded-lg text-sm font-semibold">PDF</button>
+                      <button onclick="exportIncomeStatementGSheet()" class="btn-gsheet px-4 py-1.5 rounded-lg text-sm font-semibold">Google Sheets</button>
+                    </div>
+                  </div>
+                  <div class="border rounded-xl p-4 hover:shadow-md transition-shadow">
+                    <h3 class="font-semibold text-gray-800">⚖️ Neraca</h3>
+                    <p class="text-xs text-gray-400 mt-1">Aktiva = Pasiva</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      <button onclick="exportBalanceSheetCSV()" class="btn-excel px-4 py-1.5 rounded-lg text-sm font-semibold">Excel</button>
+                      <button onclick="exportBalanceSheetPDF()" class="btn-pdf px-4 py-1.5 rounded-lg text-sm font-semibold">PDF</button>
+                      <button onclick="exportBalanceSheetGSheet()" class="btn-gsheet px-4 py-1.5 rounded-lg text-sm font-semibold">Google Sheets</button>
+                    </div>
+                  </div>
+                  <div class="border rounded-xl p-4 bg-navy-50 border-navy-200 col-span-1 md:col-span-2">
+                    <h3 class="font-semibold text-navy-800">📦 Ekspor Semua Laporan</h3>
+                    <p class="text-xs text-gray-500 mt-1">Download semua laporan dalam satu file ZIP</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      <button onclick="exportAllReports()" class="btn-primary px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-2">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Ekspor Semua (CSV)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-6 p-3 bg-gray-50 rounded-xl text-xs text-gray-500">
+                  <i class="fas fa-info-circle"></i> Format Excel (.csv) dapat dibuka di Microsoft Excel, Google Sheets, dan aplikasi spreadsheet lainnya. Format PDF dapat dibuka di Adobe Acrobat atau browser.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SETTINGS SECTION -->
+          <div id="page-settings" class="page-section">
+            <div class="max-w-3xl mx-auto space-y-4">
+              <div class="bg-white rounded-2xl shadow-md p-5">
+                <h2 class="text-xl font-bold">Pengaturan Sistem</h2>
+                <p class="text-sm text-gray-500 mt-1">Kelola data dan ekspor laporan</p>
+                <div class="grid gap-3 mt-4">
+                  <div class="border rounded-xl p-3 flex justify-between items-center hover:bg-gray-50"><span>📁 Ekspor JSON (Semua Data)</span><button onclick="exportFullJSON()" class="btn-primary px-3 py-1.5 rounded-lg text-sm">Ekspor</button></div>
+                  <div class="border rounded-xl p-3 flex justify-between items-center hover:bg-gray-50"><span>📊 Ekspor Excel Lengkap</span><button onclick="exportFullExcel()" class="btn-excel px-3 py-1.5 rounded-lg text-sm">Ekspor</button></div>
+                  <div class="border rounded-xl p-3 flex justify-between items-center hover:bg-gray-50"><span>🔄 Reset ke Default</span><button onclick="resetSystem()" class="btn-danger px-3 py-1.5 rounded-lg text-sm">Reset</button></div>
+                  <div class="border rounded-xl p-3 flex justify-between items-center hover:bg-gray-50"><span>🗑️ Hapus Semua Transaksi</span><button onclick="deleteAllTransactions()" class="btn-danger px-3 py-1.5 rounded-lg text-sm">Hapus</button></div>
+                </div>
+                <div class="mt-3 p-3 bg-gray-50 rounded-xl text-xs text-gray-500">💾 Semua data disimpan di localStorage browser Anda.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-add-tx" class="modal-overlay"><div class="modal-box"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-base" style="color:#0f2035;">Tambah Transaksi Cepat</h3><button onclick="closeModal('modal-add-tx')" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200"><svg width="14" height="14" fill="none" stroke="#374151" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="text-sm text-gray-500 mb-4">Gunakan form lengkap di halaman Transaksi.</div><button onclick="switchPage('transactions', document.querySelectorAll('.nav-item')[1]); closeModal('modal-add-tx');" class="btn-primary w-full py-3 rounded-xl text-sm font-semibold">Buka Form Transaksi</button></div></div>
+
+<div id="modal-account" class="modal-overlay"><div class="modal-box"><div class="flex items-center justify-between mb-5"><h3 class="font-bold text-base" id="modal-account-title" style="color:#0f2035;">Tambah Akun Baru</h3><button onclick="closeModal('modal-account')" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200"><svg width="14" height="14" fill="none" stroke="#374151" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+<form id="account-form" onsubmit="saveAccount(event)"><input type="hidden" id="account-id" value="" /><div class="space-y-4"><div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Kode Akun *</label><input type="text" id="account-code" class="input-field" placeholder="e.g. 1-001" required /></div><div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Nama Akun *</label><input type="text" id="account-name" class="input-field" placeholder="e.g. Kas" required /></div><div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Tipe Akun *</label><select id="account-type" class="input-field" required><option value="">-- Pilih Tipe --</option><option value="asset">Aset</option><option value="liability">Kewajiban</option><option value="equity">Modal</option><option value="income">Pendapatan</option><option value="expense">Beban</option></select></div><div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Saldo Awal (Rp)</label><input type="number" id="account-balance" class="input-field" placeholder="0" min="0" value="0" /></div><div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Deskripsi</label><input type="text" id="account-desc" class="input-field" placeholder="Keterangan..." /></div></div><div class="flex gap-3 mt-6"><button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-sm font-semibold">Simpan</button><button type="button" onclick="closeModal('modal-account')" class="px-5 py-3 rounded-xl text-sm font-semibold border-2 border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button></div></form></div></div>
+
+<div id="modal-confirm" class="modal-overlay"><div class="modal-box" style="max-width:380px;"><div class="text-center mb-5"><div class="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-3"><svg width="24" height="24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></div><h3 class="font-bold text-base mb-1" style="color:#0f2035;">Hapus Data?</h3><p class="text-sm text-gray-500" id="confirm-message">Tindakan ini tidak dapat dibatalkan.</p></div><div class="flex gap-3"><button id="confirm-btn" class="flex-1 py-3 rounded-xl text-sm font-semibold text-white" style="background:#dc2626;">Hapus</button><button onclick="closeModal('modal-confirm')" class="flex-1 py-3 rounded-xl text-sm font-semibold border-2 border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button></div></div></div>
+
+<script>
+// ================================================================
+//  DATA & STORAGE
+// ================================================================
+const STORAGE_KEYS = { TX: 'sikas_tx', ACCOUNTS: 'sikas_accounts' };
+
+const DEFAULT_ACCOUNTS = [
+  { id: 'acc1', code: '1-001', name: 'Kas', type: 'asset', balance: 0 },
+  { id: 'acc2', code: '1-002', name: 'Bank BCA', type: 'asset', balance: 0 },
+  { id: 'acc3', code: '1-003', name: 'Bank CIMB', type: 'asset', balance: 0 },
+  { id: 'acc4', code: '2-001', name: 'Utang Usaha', type: 'liability', balance: 0 },
+  { id: 'acc5', code: '3-001', name: 'Modal Pemilik', type: 'equity', balance: 0 },
+  { id: 'acc6', code: '4-001', name: 'Penjualan Barang', type: 'income', balance: 0 },
+  { id: 'acc7', code: '4-002', name: 'Pendapatan Jasa', type: 'income', balance: 0 },
+  { id: 'acc8', code: '5-001', name: 'Beban Operasional', type: 'expense', balance: 0 },
+  { id: 'acc9', code: '5-002', name: 'Beban Gaji', type: 'expense', balance: 0 },
+  { id: 'acc10', code: '5-003', name: 'Beban Sewa', type: 'expense', balance: 0 },
+];
+
+const DEFAULT_TRANSACTIONS = [
+  { id: 'tx1', date: '2025-06-01', description: 'Setoran modal awal', debitAccount: 'acc1', creditAccount: 'acc5', amount: 50000000, category: 'Modal' },
+  { id: 'tx2', date: '2025-06-05', description: 'Penjualan barang', debitAccount: 'acc1', creditAccount: 'acc6', amount: 15000000, category: 'Penjualan' },
+  { id: 'tx3', date: '2025-06-10', description: 'Pendapatan jasa', debitAccount: 'acc2', creditAccount: 'acc7', amount: 8000000, category: 'Jasa' },
+  { id: 'tx4', date: '2025-06-12', description: 'Pembayaran gaji', debitAccount: 'acc9', creditAccount: 'acc1', amount: 5000000, category: 'Gaji' },
+  { id: 'tx5', date: '2025-06-15', description: 'Pembayaran sewa', debitAccount: 'acc10', creditAccount: 'acc1', amount: 3000000, category: 'Sewa' },
+  { id: 'tx6', date: '2025-06-16', description: 'Pembelian perlengkapan', debitAccount: 'acc8', creditAccount: 'acc1', amount: 2000000, category: 'Operasional' },
+];
+
+function load(key, fallback) { try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : fallback; } catch(e) { return fallback; } }
+function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+let transactions = load(STORAGE_KEYS.TX, DEFAULT_TRANSACTIONS);
+let accounts = load(STORAGE_KEYS.ACCOUNTS, DEFAULT_ACCOUNTS);
+if (accounts.length < DEFAULT_ACCOUNTS.length) {
+  accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+  save(STORAGE_KEYS.ACCOUNTS, accounts);
+}
+function saveAll() { save(STORAGE_KEYS.TX, transactions); save(STORAGE_KEYS.ACCOUNTS, accounts); }
+
+function fmtRp(n) { return 'Rp ' + Math.abs(n).toLocaleString('id-ID'); }
+function fmtDate(d) { return new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fmtDateFull(d) { return new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }); }
+function genId() { return 'id' + Date.now() + Math.random().toString(36).slice(2,6); }
+
+function getAccountById(id) { return accounts.find(a => a.id === id); }
+function getAccountByName(name) { return accounts.find(a => a.name === name); }
+
+function updateAccountBalances() {
+  accounts.forEach(a => a.balance = 0);
+  transactions.forEach(t => {
+    const debit = getAccountById(t.debitAccount);
+    const credit = getAccountById(t.creditAccount);
+    if (debit) debit.balance += t.amount;
+    if (credit) credit.balance -= t.amount;
+  });
+  saveAll();
+}
+
+// ================================================================
+//  PAGE SWITCHING (Landing, Login, Dashboard)
+// ================================================================
+function showLandingPage() {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('landingPage').style.display = 'block';
+  document.getElementById('landingPage').classList.add('active');
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('dashboardPage').style.display = 'none';
+}
+
+function showLoginPage() {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginPage').classList.add('active');
+  document.getElementById('landingPage').style.display = 'none';
+  document.getElementById('dashboardPage').style.display = 'none';
+}
+
+// ===== INI YANG DIPERBAIKI =====
+// Setelah login, dashboard langsung tampil tanpa harus klik menu Dashboard
+function showDashboardPage() {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('dashboardPage').style.display = 'block';
+  document.getElementById('dashboardPage').classList.add('active');
+  document.getElementById('landingPage').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'none';
+
+  // Inisialisasi data
+  setTimeout(() => {
+    updateAccountBalances();
+    const today = new Date().toISOString().split('T')[0];
+    const txDate = document.getElementById('tx-date');
+    if (txDate) txDate.value = today;
+    updateAccountDropdowns();
+    setDashPeriod('month');
+    setLRPeriod('month');
+    setNeracaPeriod('month');
+    renderAccounts();
+    renderDashboard();
+
+    // ===== PERBAIKAN: Aktifkan Dashboard secara otomatis =====
+    // Cari nav-item Dashboard dan panggil switchPage
+    const dashboardNav = document.querySelector('#dashboardPage .nav-item');
+    if (dashboardNav) {
+      // Set active class ke Dashboard
+      document.querySelectorAll('#dashboardPage .nav-item').forEach(el => el.classList.remove('active'));
+      dashboardNav.classList.add('active');
+      // Aktifkan section dashboard
+      switchPage('dashboard', dashboardNav);
+    }
+  }, 100);
+}
+
+// ================================================================
+//  LOGIN & LOGOUT
+// ================================================================
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('passwordInput').value.trim();
+  const errorEl = document.getElementById('loginError');
+  const errorText = document.getElementById('loginErrorText');
+
+  if (!email || !password) {
+    errorText.innerText = 'Email dan kata sandi harus diisi.';
+    errorEl.classList.add('show');
+    return;
+  }
+  if (email === 'admin@akuntansi.com' && password === 'admin123') {
+    errorEl.classList.remove('show');
+    sessionStorage.setItem('loggedIn', 'true');
+    sessionStorage.setItem('userEmail', email);
+    showDashboardPage(); // ← Dashboard langsung tampil
+  } else {
+    errorText.innerText = 'Email atau kata sandi salah. Coba lagi.';
+    errorEl.classList.add('show');
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordInput').focus();
+  }
+}
+
+function handleGoogleLogin() {
+  if (confirm('Login dengan Google (simulasi). Lanjutkan?')) {
+    sessionStorage.setItem('loggedIn', 'true');
+    sessionStorage.setItem('userEmail', 'user@gmail.com');
+    showDashboardPage();
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('loggedIn');
+  sessionStorage.removeItem('userEmail');
+  showLandingPage();
+}
+
+// Toggle password visibility
+document.addEventListener('DOMContentLoaded', function() {
+  const toggleBtn = document.getElementById('togglePasswordBtn');
+  const passwordInput = document.getElementById('passwordInput');
+  let visible = false;
+  if (toggleBtn && passwordInput) {
+    toggleBtn.addEventListener('click', function() {
+      visible = !visible;
+      passwordInput.type = visible ? 'text' : 'password';
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (visible) {
+        eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      } else {
+        eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      }
+    });
+  }
+  // Check session
+  if (sessionStorage.getItem('loggedIn') === 'true') {
+    showDashboardPage();
+  } else {
+    showLandingPage();
+  }
+});
+
+// ================================================================
+//  PERIOD HELPERS & NAVIGATION (semua fungsi dashboard di bawah ini tetap sama seperti sebelumnya)
+// ================================================================
+function getDateRange(period, startDate, endDate) {
+  const now = new Date();
+  let start = new Date(now);
+  let end = new Date(now);
+  if (period === 'custom' && startDate && endDate) {
+    start = new Date(startDate);
+    end = new Date(endDate);
+    start.setHours(0,0,0,0);
+    end.setHours(23,59,59,999);
+    return { start, end };
+  }
+  if (period === 'today') {
+    start.setHours(0,0,0,0);
+    end.setHours(23,59,59,999);
+  } else if (period === 'week') {
+    const day = now.getDay() || 7;
+    start.setDate(now.getDate() - day + 1);
+    start.setHours(0,0,0,0);
+    end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    end.setHours(23,59,59,999);
+  } else if (period === 'month') {
+    start = new Date(now.getFullYear(), now.getMonth(), 1);
+    end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  } else if (period === 'year') {
+    start = new Date(now.getFullYear(), 0, 1);
+    end = new Date(now.getFullYear(), 11, 31);
+  } else {
+    start = new Date(2000, 0, 1);
+    end = new Date(2100, 11, 31);
+  }
+  return { start, end };
+}
+
+function filterTransactionsByPeriod(period, txList, startDate, endDate) {
+  if (period === 'all') return txList;
+  const { start, end } = getDateRange(period, startDate, endDate);
+  return txList.filter(t => {
+    const d = new Date(t.date).getTime();
+    return d >= start.getTime() && d <= end.getTime();
+  });
+}
+
+let dashPeriod = 'month', dashCustomStart = null, dashCustomEnd = null;
+let lrPeriod = 'month', lrCustomStart = null, lrCustomEnd = null;
+let neracaPeriod = 'month', neracaCustomStart = null, neracaCustomEnd = null;
+
+function toggleSidebar(force) {
+  const sb = document.getElementById('sidebar'), ov = document.getElementById('overlay-mobile');
+  const open = sb.classList.contains('open');
+  if (force === false || open) { sb.classList.remove('open'); ov.classList.remove('open'); }
+  else { sb.classList.add('open'); ov.classList.add('open'); }
+}
+
+function switchPage(pageId, el) {
+  document.querySelectorAll('#dashboardPage .page-section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('page-' + pageId);
+  if (target) { target.classList.add('active'); target.style.opacity = '0'; target.style.transform = 'translateY(12px)'; requestAnimationFrame(() => { target.style.opacity = '1'; target.style.transform = 'translateY(0)'; }); }
+  document.querySelectorAll('#dashboardPage .nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const titles = {
+    dashboard:'Dashboard', transactions:'Transaksi', ledger:'Buku Besar',
+    'laba-rugi':'Laba Rugi', neraca:'Neraca', accounts:'Manajemen Akun',
+    'reports-export':'Unduhan Laporan', settings:'Pengaturan'
+  };
+  document.getElementById('page-title').textContent = titles[pageId] || pageId;
+  document.getElementById('page-subtitle').textContent =
+    pageId==='dashboard'?'Ringkasan keuangan':
+    pageId==='transactions'?'Debit = Kredit':
+    pageId==='ledger'?'Per kelompok akun':
+    pageId==='laba-rugi'?'Pendapatan - Beban = Laba':
+    pageId==='neraca'?'Aktiva = Pasiva':
+    pageId==='accounts'?'Chart of Accounts':
+    pageId==='reports-export'?'Ekspor semua laporan':
+    'Ekspor & manajemen';
+  if (pageId === 'dashboard') renderDashboard();
+  else if (pageId === 'transactions') renderTransactions();
+  else if (pageId === 'ledger') renderLedger();
+  else if (pageId === 'laba-rugi') renderLabaRugi();
+  else if (pageId === 'neraca') renderNeraca();
+  else if (pageId === 'accounts') renderAccounts();
+  if (window.innerWidth < 768) toggleSidebar(false);
+}
+
+function openAddTransactionModal() { switchPage('transactions', document.querySelectorAll('#dashboardPage .nav-item')[1]); }
+function openAddAccountModal() { document.getElementById('modal-account').classList.add('open'); resetAccountForm(); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openConfirm(msg, cb) {
+  document.getElementById('confirm-message').textContent = msg;
+  const btn = document.getElementById('confirm-btn');
+  const newBtn = btn.cloneNode(true);
+  btn.parentNode.replaceChild(newBtn, btn);
+  newBtn.addEventListener('click', () => { cb(); closeModal('modal-confirm'); });
+  document.getElementById('modal-confirm').classList.add('open');
+}
+
+function setDashPeriod(p) {
+  dashPeriod = p; dashCustomStart = dashCustomEnd = null;
+  document.querySelectorAll('#page-dashboard .period-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`#page-dashboard .period-btn[data-dash="${p}"]`)?.classList.add('active');
+  const range = getDateRange(p);
+  document.getElementById('dash-period-range').textContent = p === 'all' ? 'Semua waktu' : fmtDate(range.start.toISOString()) + ' - ' + fmtDate(range.end.toISOString());
+  renderDashboard();
+}
+function applyDashCustom() {
+  const s = document.getElementById('dash-start').value, e = document.getElementById('dash-end').value;
+  if (!s || !e || new Date(s) > new Date(e)) { showToast('⚠️ Tanggal tidak valid.'); return; }
+  dashPeriod = 'custom'; dashCustomStart = s; dashCustomEnd = e;
+  document.querySelectorAll('#page-dashboard .period-btn').forEach(b => b.classList.remove('active'));
+  const range = getDateRange('custom', s, e);
+  document.getElementById('dash-period-range').textContent = fmtDate(range.start.toISOString()) + ' - ' + fmtDate(range.end.toISOString());
+  renderDashboard();
+}
+function setLRPeriod(p) {
+  lrPeriod = p; lrCustomStart = lrCustomEnd = null;
+  document.querySelectorAll('#page-laba-rugi .period-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`#page-laba-rugi .period-btn[data-lr="${p}"]`)?.classList.add('active');
+  const range = getDateRange(p);
+  document.getElementById('lr-range-label').textContent = p === 'all' ? '' : fmtDate(range.start.toISOString()) + ' - ' + fmtDate(range.end.toISOString());
+  renderLabaRugi();
+}
+function applyLRCustom() {
+  const s = document.getElementById('lr-start').value, e = document.getElementById('lr-end').value;
+  if (!s || !e || new Date(s) > new Date(e)) { showToast('⚠️ Tanggal tidak valid.'); return; }
+  lrPeriod = 'custom'; lrCustomStart = s; lrCustomEnd = e;
+  document.querySelectorAll('#page-laba-rugi .period-btn').forEach(b => b.classList.remove('active'));
+  const range = getDateRange('custom', s, e);
+  document.getElementById('lr-range-label').textContent = fmtDate(range.start.toISOString()) + ' - ' + fmtDate(range.end.toISOString());
+  renderLabaRugi();
+}
+function setNeracaPeriod(p) {
+  neracaPeriod = p; neracaCustomStart = neracaCustomEnd = null;
+  document.querySelectorAll('#page-neraca .period-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`#page-neraca .period-btn[data-neraca="${p}"]`)?.classList.add('active');
+  const range = getDateRange(p);
+  document.getElementById('neraca-range-label').textContent = p === 'all' ? '' : fmtDate(range.start.toISOString()) + ' - ' + fmtDate(range.end.toISOString());
+  renderNeraca();
+}
+function applyNeracaCustom() {
+  const s = document.getElementById('neraca-start').value, e = document.getElementById('neraca-end').value;
+  if (!s || !e || new Date(s) > new Date(e)) { showToast('⚠️ Tanggal tidak valid.'); return; }
+  neracaPeriod = 'custom'; neracaCustomStart = s; neracaCustomEnd = e;
+  document.querySelectorAll('#page-neraca .period-btn').forEach(b => b.classList.remove('active'));
+  const range = getDateRange('custom', s, e);
+  document.getElementById('neraca-range-label').textContent = fmtDate(range.start.toISOString()) + ' - ' + fmtDate(range.end.toISOString());
+  renderNeraca();
+}
+
+// ================================================================
+//  DASHBOARD RENDER
+// ================================================================
+let mainChartInst = null, donutChartInst = null;
+
+function renderDashboard() {
+  updateAccountBalances();
+  let filtered = dashPeriod === 'custom' && dashCustomStart && dashCustomEnd ?
+    filterTransactionsByPeriod('custom', transactions, dashCustomStart, dashCustomEnd) :
+    filterTransactionsByPeriod(dashPeriod, transactions);
+  const income = filtered.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const expense = filtered.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const profit = income - expense;
+
+  document.getElementById('stat-income').textContent = fmtRp(income);
+  document.getElementById('stat-expense').textContent = fmtRp(expense);
+  document.getElementById('stat-profit').textContent = fmtRp(profit);
+  document.getElementById('stat-total-tx').textContent = filtered.length;
+  document.getElementById('stat-income-count').textContent = filtered.filter(t => getAccountById(t.creditAccount)?.type === 'income').length + ' tx';
+  document.getElementById('stat-expense-count').textContent = filtered.filter(t => getAccountById(t.debitAccount)?.type === 'expense').length + ' tx';
+  document.getElementById('stat-margin').textContent = income > 0 ? (profit/income*100).toFixed(1) + '%' : '0%';
+  const label = dashPeriod === 'all' ? 'Semua' : dashPeriod === 'today' ? 'Hari Ini' : dashPeriod === 'week' ? 'Minggu Ini' : dashPeriod === 'month' ? 'Bulan Ini' : dashPeriod === 'year' ? 'Tahun Ini' : 'Custom';
+  document.getElementById('stat-period-label').textContent = label;
+  document.getElementById('current-period-display').textContent = label;
+
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const mIncome = Array(12).fill(0), mExpense = Array(12).fill(0);
+  transactions.forEach(t => {
+    const m = new Date(t.date).getMonth();
+    if (getAccountById(t.creditAccount)?.type === 'income') mIncome[m] += t.amount;
+    if (getAccountById(t.debitAccount)?.type === 'expense') mExpense[m] += t.amount;
+  });
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  if (mainChartInst) mainChartInst.destroy();
+  mainChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: months, datasets: [
+      { label: 'Pemasukan', data: mIncome, backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 4 },
+      { label: 'Pengeluaran', data: mExpense, backgroundColor: 'rgba(239,68,68,0.75)', borderRadius: 4 }
+    ] },
+    options: {
+      responsive: true, plugins: { legend: { display: false } },
+      scales: { y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => 'Rp'+v/1000000+'Jt', font: { size: 9 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 } } } }
+    }
+  });
+
+  const catMap = {};
+  transactions.forEach(t => {
+    const acc = getAccountById(t.debitAccount);
+    if (acc && acc.type === 'expense') {
+      const cat = t.category || acc.name;
+      catMap[cat] = (catMap[cat] || 0) + t.amount;
+    }
+  });
+  const sorted = Object.entries(catMap).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const colors = ['#1e3a5f','#059669','#7c3aed','#d97706','#dc2626'];
+  const ctx2 = document.getElementById('donutChart').getContext('2d');
+  if (donutChartInst) donutChartInst.destroy();
+  donutChartInst = new Chart(ctx2, {
+    type: 'doughnut',
+    data: { labels: sorted.map(s => s[0]), datasets: [{ data: sorted.map(s => s[1]), backgroundColor: colors, borderWidth: 1, borderColor: '#fff' }] },
+    options: { responsive: true, cutout: '65%', plugins: { legend: { display: false } } }
+  });
+  document.getElementById('donut-legend').innerHTML = sorted.map((s, i) =>
+    `<div class="flex items-center justify-between"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[i]}"></span><span class="text-[10px] text-gray-600 font-medium">${s[0]}</span></div><span class="text-[10px] font-semibold" style="color:#0f2035">${fmtRp(s[1])}</span></div>`
+  ).join('');
+
+  const recent = [...filtered].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,5);
+  document.getElementById('recent-transactions').innerHTML = recent.map(t => {
+    const debit = getAccountById(t.debitAccount), credit = getAccountById(t.creditAccount);
+    const isIncome = credit?.type === 'income';
+    const color = isIncome ? '#059669' : '#dc2626';
+    const sign = isIncome ? '+' : '-';
+    return `<div class="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+      <div class="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0" style="background:${isIncome?'#d1fae5':'#fee2e2'}">${isIncome ? '<svg width="12" height="12" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>' : '<svg width="12" height="12" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>'}</div>
+      <div class="flex-1 min-w-0"><div class="text-xs font-semibold text-gray-800 truncate">${t.description}</div><div class="text-[10px] text-gray-400">${fmtDate(t.date)} • ${debit?.name||'-'} → ${credit?.name||'-'}</div></div>
+      <div class="text-xs font-bold flex-shrink-0" style="color:${color}">${sign}${fmtRp(t.amount)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ================================================================
+//  TRANSACTIONS
+// ================================================================
+function updateAccountDropdowns() {
+  const debitSel = document.getElementById('tx-debit');
+  const creditSel = document.getElementById('tx-credit');
+  [debitSel, creditSel].forEach(sel => {
+    sel.innerHTML = '<option value="">-- Pilih Akun --</option>';
+    accounts.forEach(a => {
+      sel.innerHTML += `<option value="${a.id}">${a.code} - ${a.name} (${a.type})</option>`;
+    });
+  });
+}
+
+function addTransaction(e) {
+  e.preventDefault();
+  const debitId = document.getElementById('tx-debit').value;
+  const creditId = document.getElementById('tx-credit').value;
+  if (debitId === creditId) { alert('Akun Debit dan Kredit tidak boleh sama!'); return; }
+  const amount = parseFloat(document.getElementById('tx-amount').value) || 0;
+  if (amount <= 0) { alert('Jumlah harus lebih dari 0!'); return; }
+  const tx = {
+    id: genId(),
+    date: document.getElementById('tx-date').value,
+    description: document.getElementById('tx-desc').value,
+    debitAccount: debitId,
+    creditAccount: creditId,
+    amount: amount,
+    category: document.getElementById('tx-category').value || '-'
+  };
+  transactions.unshift(tx);
+  updateAccountBalances();
+  saveAll();
+  document.getElementById('txForm').reset();
+  document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+  renderTransactions();
+  showToast('✅ Transaksi berhasil ditambahkan!');
+}
+
+function deleteTransaction(id) {
+  openConfirm('Hapus transaksi ini?', () => {
+    transactions = transactions.filter(t => t.id !== id);
+    updateAccountBalances();
+    saveAll();
+    renderTransactions();
+    showToast('🗑️ Transaksi dihapus.');
+  });
+}
+
+function deleteAllTransactions() {
+  if (transactions.length === 0) { showToast('ℹ️ Tidak ada transaksi.'); return; }
+  openConfirm('⚠️ Hapus SEMUA transaksi?', () => {
+    transactions = [];
+    updateAccountBalances();
+    saveAll();
+    renderTransactions();
+    renderDashboard();
+    showToast('🗑️ Semua transaksi dihapus!');
+  });
+}
+
+function renderTransactions() {
+  const search = (document.getElementById('search-tx')?.value || '').toLowerCase();
+  const fType = document.getElementById('filter-type')?.value || '';
+  const fMonth = document.getElementById('filter-month')?.value || '';
+  const sort = document.getElementById('sort-tx')?.value || 'date-desc';
+  let data = [...transactions];
+  if (search) data = data.filter(t => t.description.toLowerCase().includes(search) || (t.category && t.category.toLowerCase().includes(search)));
+  if (fType) { if (fType === 'income') data = data.filter(t => getAccountById(t.creditAccount)?.type === 'income'); else data = data.filter(t => getAccountById(t.debitAccount)?.type === 'expense'); }
+  if (fMonth) data = data.filter(t => t.date.slice(5,7) === fMonth);
+  if (sort === 'date-desc') data.sort((a,b) => new Date(b.date)-new Date(a.date));
+  else if (sort === 'date-asc') data.sort((a,b) => new Date(a.date)-new Date(b.date));
+  else if (sort === 'amount-desc') data.sort((a,b) => b.amount-a.amount);
+  else data.sort((a,b) => a.amount-b.amount);
+
+  const tbody = document.getElementById('tx-tbody');
+  const empty = document.getElementById('tx-empty');
+  if (!data.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); document.getElementById('tx-count-label').textContent = '0 transaksi'; document.getElementById('tx-total-label').textContent = ''; return; }
+  empty.classList.add('hidden');
+  const totalDebit = data.reduce((s,t) => s + t.amount, 0);
+  tbody.innerHTML = data.map(t => {
+    const debit = getAccountById(t.debitAccount), credit = getAccountById(t.creditAccount);
+    const isIncome = credit?.type === 'income';
+    const color = isIncome ? '#059669' : '#dc2626';
+    const sign = isIncome ? '+' : '-';
+    return `<tr class="table-row border-b border-gray-50 hover:bg-gray-50 transition-colors">
+      <td class="px-3 py-2 text-xs text-gray-500 whitespace-nowrap">${fmtDate(t.date)}</td>
+      <td class="px-3 py-2 text-xs font-medium text-gray-800">${t.description}</td>
+      <td class="px-3 py-2 text-xs text-gray-500">${t.category || '-'}</td>
+      <td class="px-3 py-2 text-xs font-medium text-blue-600">${debit ? debit.name : '-'}</td>
+      <td class="px-3 py-2 text-xs font-medium text-red-600">${credit ? credit.name : '-'}</td>
+      <td class="px-3 py-2 text-right text-xs font-bold whitespace-nowrap" style="color:${color}">${sign}${fmtRp(t.amount)}</td>
+      <td class="px-3 py-2 text-center"><button onclick="deleteTransaction('${t.id}')" class="w-6 h-6 rounded-lg hover:bg-red-50 flex items-center justify-center mx-auto transition-colors" title="Hapus"><svg width="12" height="12" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tx-count-label').textContent = `${data.length} transaksi`;
+  document.getElementById('tx-total-label').textContent = `Total: ${fmtRp(totalDebit)}`;
+  updateAccountDropdowns();
+}
+
+// ================================================================
+//  LEDGER
+// ================================================================
+function renderLedger() {
+  const accFilter = document.getElementById('ledger-account-filter')?.value || '';
+  const monthFilter = document.getElementById('ledger-month-filter')?.value || '';
+  const ld = document.getElementById('ledger-account-filter');
+  if (ld.options.length <= 1) { accounts.forEach(a => { ld.innerHTML += `<option value="${a.id}">${a.code} - ${a.name}</option>`; }); }
+  let data = [...transactions].sort((a,b) => new Date(a.date)-new Date(b.date));
+  if (accFilter) data = data.filter(t => t.debitAccount === accFilter || t.creditAccount === accFilter);
+  if (monthFilter) data = data.filter(t => t.date.slice(5,7) === monthFilter);
+  const container = document.getElementById('ledger-container');
+  if (!data.length) { container.innerHTML = '<div class="text-center py-6 text-gray-400">Tidak ada transaksi</div>'; document.getElementById('ledger-count').textContent = '0 entri'; return; }
+  const groups = {};
+  data.forEach(t => {
+    if (t.debitAccount) { if (!groups[t.debitAccount]) groups[t.debitAccount] = []; groups[t.debitAccount].push({ ...t, side: 'debit' }); }
+    if (t.creditAccount) { if (!groups[t.creditAccount]) groups[t.creditAccount] = []; groups[t.creditAccount].push({ ...t, side: 'credit' }); }
+  });
+  const sorted = Object.keys(groups).sort((a,b) => { const x = getAccountById(a), y = getAccountById(b); return (x?.code||'').localeCompare(y?.code||''); });
+  let totalEntries = 0, html = '';
+  sorted.forEach(accId => {
+    const acc = getAccountById(accId);
+    if (!acc) return;
+    const entries = groups[accId].sort((a,b) => new Date(a.date)-new Date(b.date));
+    totalEntries += entries.length;
+    let running = 0;
+    let rows = entries.map(t => {
+      const isDebit = t.side === 'debit';
+      const amt = t.amount;
+      if (isDebit) running += amt;
+      else running -= amt;
+      const color = running >= 0 ? '#059669' : '#dc2626';
+      return `<tr class="table-row border-b border-gray-50 hover:bg-gray-50 transition-colors"><td class="px-3 py-1.5 text-xs text-gray-600 whitespace-nowrap">${fmtDate(t.date)}</td><td class="px-3 py-1.5 text-xs font-medium text-gray-800">${t.description}</td><td class="px-3 py-1.5 text-right text-xs font-semibold text-blue-600">${isDebit ? fmtRp(amt) : '-'}</td><td class="px-3 py-1.5 text-right text-xs font-semibold text-red-600">${!isDebit ? fmtRp(amt) : '-'}</td><td class="px-3 py-1.5 text-right text-xs font-bold" style="color:${color}">${fmtRp(running)}</td></tr>`;
+    }).join('');
+    html += `<div class="ledger-group bg-white rounded-xl border border-gray-200 overflow-hidden mb-3 shadow-sm"><div class="ledger-group-header flex items-center justify-between bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-2"><div><span class="font-bold text-sm text-navy-800">${acc.code}</span><span class="text-gray-600 ml-2 text-sm">— ${acc.name}</span></div><span class="text-sm font-bold ${running>=0?'text-emerald-600':'text-red-600'}">Saldo: ${fmtRp(running)}</span></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-gray-50 border-b"><th class="px-3 py-1.5 text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Tanggal</th><th class="px-3 py-1.5 text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Keterangan</th><th class="px-3 py-1.5 text-right text-[10px] font-semibold text-blue-600 uppercase tracking-wider">Debit</th><th class="px-3 py-1.5 text-right text-[10px] font-semibold text-red-600 uppercase tracking-wider">Kredit</th><th class="px-3 py-1.5 text-right text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Saldo</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="bg-gray-50 border-t font-bold"><td colspan="4" class="px-3 py-1.5 text-right text-xs text-gray-600">Total: ${entries.length} tx</td><td class="px-3 py-1.5 text-right text-xs ${running>=0?'text-emerald-600':'text-red-600'}">${fmtRp(running)}</td></tr></tfoot></table></div></div>`;
+  });
+  container.innerHTML = html;
+  document.getElementById('ledger-count').textContent = `${totalEntries} entri (${sorted.length} akun)`;
+}
+
+// ================================================================
+//  LABA RUGI
+// ================================================================
+function renderLabaRugi() {
+  updateAccountBalances();
+  let filtered = lrPeriod === 'custom' && lrCustomStart && lrCustomEnd ?
+    filterTransactionsByPeriod('custom', transactions, lrCustomStart, lrCustomEnd) :
+    filterTransactionsByPeriod(lrPeriod, transactions);
+  const income = filtered.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const expense = filtered.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const profit = income - expense;
+
+  const label = lrPeriod === 'all' ? 'Semua Periode' : lrPeriod === 'today' ? 'Hari Ini' : lrPeriod === 'week' ? 'Minggu Ini' : lrPeriod === 'month' ? 'Bulan Ini' : lrPeriod === 'year' ? 'Tahun Ini' : 'Custom';
+  document.getElementById('lr-period-label').textContent = 'Periode: ' + label;
+  document.getElementById('lr-badge').textContent = label;
+  document.getElementById('lr-date-detail').textContent = 'Per ' + fmtDateFull(new Date());
+
+  const incByAcc = {};
+  const expByAcc = {};
+  accounts.filter(a => a.type === 'income').forEach(acc => {
+    const total = filtered.filter(t => t.creditAccount === acc.id).reduce((s,t) => s + t.amount, 0);
+    if (total > 0) incByAcc[acc.name] = total;
+  });
+  accounts.filter(a => a.type === 'expense').forEach(acc => {
+    const total = filtered.filter(t => t.debitAccount === acc.id).reduce((s,t) => s + t.amount, 0);
+    if (total > 0) expByAcc[acc.name] = total;
+  });
+
+  const incList = document.getElementById('lr-income-list');
+  incList.innerHTML = Object.keys(incByAcc).length === 0 ? '<div class="text-xs text-gray-400 py-1">Belum ada pendapatan</div>' :
+    Object.entries(incByAcc).map(([k,v]) => `<div class="flex justify-between py-1 text-xs border-b border-gray-100"><span class="text-gray-600">${k}</span><span class="number-positive">${fmtRp(v)}</span></div>`).join('');
+  document.getElementById('lr-total-income').textContent = fmtRp(income);
+
+  const expList = document.getElementById('lr-expense-list');
+  expList.innerHTML = Object.keys(expByAcc).length === 0 ? '<div class="text-xs text-gray-400 py-1">Belum ada beban</div>' :
+    Object.entries(expByAcc).map(([k,v]) => `<div class="flex justify-between py-1 text-xs border-b border-gray-100"><span class="text-gray-600">${k}</span><span class="number-negative">${fmtRp(v)}</span></div>`).join('');
+  document.getElementById('lr-total-expense').textContent = fmtRp(expense);
+  document.getElementById('lr-net-profit').textContent = fmtRp(profit);
+  const box = document.getElementById('lr-result-box');
+  box.style.background = profit >= 0 ? '#d1fae5' : '#fee2e2';
+  document.getElementById('lr-net-profit').style.color = profit >= 0 ? '#059669' : '#dc2626';
+}
+
+// ================================================================
+//  NERACA
+// ================================================================
+function renderNeraca() {
+  updateAccountBalances();
+  let filtered = neracaPeriod === 'custom' && neracaCustomStart && neracaCustomEnd ?
+    filterTransactionsByPeriod('custom', transactions, neracaCustomStart, neracaCustomEnd) :
+    filterTransactionsByPeriod(neracaPeriod, transactions);
+  const tempBalances = {};
+  accounts.forEach(a => tempBalances[a.id] = 0);
+  filtered.forEach(t => {
+    const debit = getAccountById(t.debitAccount);
+    const credit = getAccountById(t.creditAccount);
+    if (debit) tempBalances[debit.id] = (tempBalances[debit.id] || 0) + t.amount;
+    if (credit) tempBalances[credit.id] = (tempBalances[credit.id] || 0) - t.amount;
+  });
+
+  const aset = accounts.filter(a => a.type === 'asset');
+  const liab = accounts.filter(a => a.type === 'liability');
+  const eq = accounts.filter(a => a.type === 'equity');
+
+  const totalAset = aset.reduce((s,a) => s + (tempBalances[a.id] || 0), 0);
+  const totalLiab = Math.abs(liab.reduce((s,a) => s + (tempBalances[a.id] || 0), 0));
+  const totalEq = Math.abs(eq.reduce((s,a) => s + (tempBalances[a.id] || 0), 0));
+
+  const allIncome = filtered.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const allExpense = filtered.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const allProfit = allIncome - allExpense;
+  const totalPasiva = totalLiab + totalEq + allProfit;
+  const isBalance = Math.abs(totalAset - totalPasiva) < 1;
+
+  const label = neracaPeriod === 'all' ? 'Semua Periode' : neracaPeriod === 'today' ? 'Hari Ini' : neracaPeriod === 'week' ? 'Minggu Ini' : neracaPeriod === 'month' ? 'Bulan Ini' : neracaPeriod === 'year' ? 'Tahun Ini' : 'Custom';
+  document.getElementById('neraca-period-label').textContent = 'Per: ' + label;
+  document.getElementById('neraca-badge').textContent = label;
+  document.getElementById('neraca-date-detail').textContent = 'Per ' + fmtDateFull(new Date());
+
+  const assetList = document.getElementById('neraca-asset-list');
+  assetList.innerHTML = aset.length === 0 ? '<div class="text-xs text-gray-400 py-1">Belum ada</div>' :
+    aset.map(a => `<div class="flex justify-between py-1 text-xs"><span class="text-gray-600">${a.name}</span><span class="number-neutral">${fmtRp(tempBalances[a.id] || 0)}</span></div>`).join('');
+  document.getElementById('neraca-total-asset').textContent = fmtRp(totalAset);
+
+  const liabList = document.getElementById('neraca-liability-list');
+  liabList.innerHTML = liab.length === 0 ? '<div class="text-xs text-gray-400 py-1">Belum ada</div>' :
+    liab.map(a => `<div class="flex justify-between py-1 text-xs"><span class="text-gray-600">${a.name}</span><span class="number-negative">${fmtRp(Math.abs(tempBalances[a.id] || 0))}</span></div>`).join('');
+
+  const eqList = document.getElementById('neraca-equity-list');
+  eqList.innerHTML = eq.length === 0 ? '<div class="text-xs text-gray-400 py-1">Belum ada</div>' :
+    eq.map(a => `<div class="flex justify-between py-1 text-xs"><span class="text-gray-600">${a.name}</span><span class="number-neutral">${fmtRp(Math.abs(tempBalances[a.id] || 0))}</span></div>`).join('') +
+    `<div class="flex justify-between py-1 text-xs border-t border-gray-200 pt-1 mt-1"><span class="text-gray-600 font-semibold">Laba Ditahan</span><span style="color:${allProfit>=0?'#059669':'#dc2626'};font-weight:700">${fmtRp(allProfit)}</span></div>`;
+
+  document.getElementById('neraca-total-pasiva').textContent = fmtRp(totalPasiva);
+  document.getElementById('neraca-balance-status').textContent = `${fmtRp(totalAset)} = ${fmtRp(totalPasiva)} ${isBalance ? '✅' : '❌'}`;
+  document.getElementById('neraca-balance-message').textContent = isBalance ? '✅ BALANCE' : '❌ TIDAK BALANCE! Periksa transaksi.';
+}
+
+// ================================================================
+//  ACCOUNTS
+// ================================================================
+function resetAccountForm() { document.getElementById('account-form').reset(); document.getElementById('account-id').value = ''; document.getElementById('modal-account-title').textContent = 'Tambah Akun Baru'; }
+function editAccount(id) { const acc = accounts.find(a => a.id === id); if (!acc) return; document.getElementById('account-id').value = acc.id; document.getElementById('account-code').value = acc.code; document.getElementById('account-name').value = acc.name; document.getElementById('account-type').value = acc.type; document.getElementById('account-balance').value = acc.balance; document.getElementById('account-desc').value = acc.desc || ''; document.getElementById('modal-account-title').textContent = 'Edit Akun'; document.getElementById('modal-account').classList.add('open'); }
+function saveAccount(e) {
+  e.preventDefault();
+  const id = document.getElementById('account-id').value;
+  const data = {
+    code: document.getElementById('account-code').value,
+    name: document.getElementById('account-name').value,
+    type: document.getElementById('account-type').value,
+    balance: parseFloat(document.getElementById('account-balance').value) || 0,
+    desc: document.getElementById('account-desc').value
+  };
+  if (id) { const i = accounts.findIndex(a => a.id === id); if (i > -1) accounts[i] = { ...accounts[i], ...data }; }
+  else accounts.push({ id: genId(), ...data });
+  saveAll();
+  closeModal('modal-account');
+  renderAccounts();
+  updateAccountDropdowns();
+  showToast(id ? '✅ Akun diperbarui!' : '✅ Akun ditambahkan!');
+}
+function deleteAccount(id) { openConfirm('Hapus akun ini?', () => { accounts = accounts.filter(a => a.id !== id); saveAll(); renderAccounts(); showToast('🗑️ Akun dihapus.'); }); }
+function renderAccounts() {
+  const grid = document.getElementById('accounts-grid');
+  const grouped = {};
+  const labels = { asset:'Aset', liability:'Kewajiban', equity:'Modal', income:'Pendapatan', expense:'Beban' };
+  const colors = { asset:'#dbeafe', liability:'#ede9fe', equity:'#e0f2fe', income:'#d1fae5', expense:'#fee2e2' };
+  const textColors = { asset:'#1d4ed8', liability:'#7c3aed', equity:'#0369a1', income:'#059669', expense:'#dc2626' };
+  Object.keys(labels).forEach(t => grouped[t] = []);
+  accounts.forEach(a => { if (grouped[a.type]) grouped[a.type].push(a); });
+  let html = '';
+  Object.entries(grouped).forEach(([type, accs]) => {
+    if (!accs.length) return;
+    html += `<div class="card p-4"><div class="flex items-center gap-2 mb-3"><span class="account-type-tag font-bold text-[10px]" style="background:${colors[type]};color:${textColors[type]}">${labels[type]}</span><span class="text-[10px] text-gray-400 ml-auto">${accs.length} akun</span></div><div class="space-y-1.5">`;
+    accs.forEach(a => {
+      html += `<div class="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 transition-colors group"><div class="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-bold" style="background:${colors[type]};color:${textColors[type]}">${a.code.split('-')[0]}</div><div class="flex-1 min-w-0"><div class="flex items-center gap-1.5"><span class="text-xs font-semibold text-gray-800 truncate">${a.name}</span></div><div class="text-[10px] text-gray-400">${a.code}</div>${a.desc ? `<div class="text-[10px] text-gray-400 truncate">${a.desc}</div>` : ''}<div class="text-[10px] font-bold mt-0.5" style="color:${textColors[type]}">${fmtRp(a.balance)}</div></div><div class="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"><button onclick="editAccount('${a.id}')" class="w-6 h-6 rounded-lg hover:bg-blue-50 flex items-center justify-center" title="Edit"><svg width="10" height="10" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button onclick="deleteAccount('${a.id}')" class="w-6 h-6 rounded-lg hover:bg-red-50 flex items-center justify-center" title="Hapus"><svg width="10" height="10" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></button></div></div>`;
+    });
+    html += `</div><div class="mt-2 pt-2 border-t border-gray-100 flex justify-between items-center"><span class="text-[10px] text-gray-400">Total</span><span class="text-xs font-bold" style="color:${textColors[type]}">${fmtRp(accs.reduce((s,a)=>s+a.balance,0))}</span></div></div>`;
+  });
+  grid.innerHTML = html;
+}
+
+// ================================================================
+//  EXPORT FUNCTIONS (ringkas tapi lengkap)
+// ================================================================
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportTransactionsCSV() {
+  const rows = transactions.map(t => {
+    const d = getAccountById(t.debitAccount), c = getAccountById(t.creditAccount);
+    return [t.date, t.description, t.category||'-', d?d.name:'-', c?c.name:'-', t.amount];
+  });
+  let csv = 'Tanggal,Deskripsi,Kategori,Akun Debit,Akun Kredit,Jumlah\n';
+  rows.forEach(r => csv += r.join(',') + '\n');
+  downloadFile(csv, `transaksi_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+  showToast('📊 Ekspor Transaksi CSV berhasil!');
+}
+function exportTransactionsPDF() {
+  let table = '<table><tr><th>Tanggal</th><th>Deskripsi</th><th>Kategori</th><th>Debit</th><th>Kredit</th><th>Jumlah</th></tr>';
+  transactions.forEach(t => {
+    const d = getAccountById(t.debitAccount), c = getAccountById(t.creditAccount);
+    table += `<tr><td>${t.date}</td><td>${t.description}</td><td>${t.category||'-'}</td><td>${d?d.name:'-'}</td><td>${c?c.name:'-'}</td><td>${fmtRp(t.amount)}</td></tr>`;
+  });
+  table += '</table>';
+  const html = `<html><head><title>Laporan Transaksi</title><style>body{font-family:Arial;padding:40px;}h1{color:#1e3a5f;}table{width:100%;border-collapse:collapse;margin-top:20px;}th,td{border:1px solid #ddd;padding:8px;text-align:left;}th{background:#f1f5f9;}</style></head><body><h1>Laporan Transaksi</h1><p>Generated: ${new Date().toLocaleString()}</p>${table}</body></html>`;
+  downloadFile(html, `transaksi_${new Date().toISOString().slice(0,10)}.html`, 'text/html');
+  showToast('📄 Ekspor Transaksi PDF berhasil!');
+}
+function exportTransactionsGSheet() { exportTransactionsCSV(); }
+
+function exportLedgerCSV() {
+  let csv = 'Akun,Kode,Tipe,Tanggal,Keterangan,Debit,Kredit,Saldo\n';
+  const sorted = [...transactions].sort((a,b) => new Date(a.date)-new Date(b.date));
+  const groups = {};
+  sorted.forEach(t => {
+    if (t.debitAccount) { if (!groups[t.debitAccount]) groups[t.debitAccount] = []; groups[t.debitAccount].push({...t, side:'debit'}); }
+    if (t.creditAccount) { if (!groups[t.creditAccount]) groups[t.creditAccount] = []; groups[t.creditAccount].push({...t, side:'credit'}); }
+  });
+  Object.keys(groups).sort((a,b) => { const x = getAccountById(a), y = getAccountById(b); return (x?.code||'').localeCompare(y?.code||''); }).forEach(accId => {
+    const acc = getAccountById(accId);
+    if (!acc) return;
+    let running = 0;
+    groups[accId].sort((a,b) => new Date(a.date)-new Date(b.date)).forEach(t => {
+      const isDebit = t.side === 'debit';
+      const amt = t.amount;
+      if (isDebit) running += amt; else running -= amt;
+      csv += `${acc.name},${acc.code},${acc.type},${t.date},${t.description},${isDebit?amt:0},${!isDebit?amt:0},${running}\n`;
+    });
+  });
+  downloadFile(csv, `buku_besar_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+  showToast('📊 Ekspor Buku Besar CSV berhasil!');
+}
+function exportLedgerPDF() {
+  let table = '<table><tr><th>Akun</th><th>Kode</th><th>Tipe</th><th>Tanggal</th><th>Keterangan</th><th>Debit</th><th>Kredit</th><th>Saldo</th></tr>';
+  const sorted = [...transactions].sort((a,b) => new Date(a.date)-new Date(b.date));
+  const groups = {};
+  sorted.forEach(t => {
+    if (t.debitAccount) { if (!groups[t.debitAccount]) groups[t.debitAccount] = []; groups[t.debitAccount].push({...t, side:'debit'}); }
+    if (t.creditAccount) { if (!groups[t.creditAccount]) groups[t.creditAccount] = []; groups[t.creditAccount].push({...t, side:'credit'}); }
+  });
+  Object.keys(groups).sort((a,b) => { const x = getAccountById(a), y = getAccountById(b); return (x?.code||'').localeCompare(y?.code||''); }).forEach(accId => {
+    const acc = getAccountById(accId);
+    if (!acc) return;
+    let running = 0;
+    groups[accId].sort((a,b) => new Date(a.date)-new Date(b.date)).forEach(t => {
+      const isDebit = t.side === 'debit';
+      const amt = t.amount;
+      if (isDebit) running += amt; else running -= amt;
+      table += `<tr><td>${acc.name}</td><td>${acc.code}</td><td>${acc.type}</td><td>${t.date}</td><td>${t.description}</td><td>${isDebit?fmtRp(amt):'-'}</td><td>${!isDebit?fmtRp(amt):'-'}</td><td>${fmtRp(running)}</td></tr>`;
+    });
+  });
+  table += '</table>';
+  const html = `<html><head><title>Buku Besar</title><style>body{font-family:Arial;padding:40px;}h1{color:#1e3a5f;}table{width:100%;border-collapse:collapse;margin-top:20px;}th,td{border:1px solid #ddd;padding:8px;text-align:left;}th{background:#f1f5f9;}</style></head><body><h1>Buku Besar</h1><p>Generated: ${new Date().toLocaleString()}</p>${table}</body></html>`;
+  downloadFile(html, `buku_besar_${new Date().toISOString().slice(0,10)}.html`, 'text/html');
+  showToast('📄 Ekspor Buku Besar PDF berhasil!');
+}
+function exportLedgerGSheet() { exportLedgerCSV(); }
+
+function exportIncomeStatementCSV() {
+  const income = transactions.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const expense = transactions.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const profit = income - expense;
+  let csv = 'LAPORAN LABA RUGI\n';
+  csv += `Pendapatan,${income}\n`;
+  accounts.filter(a => a.type === 'income').forEach(acc => {
+    const total = transactions.filter(t => t.creditAccount === acc.id).reduce((s,t) => s + t.amount, 0);
+    if (total > 0) csv += `  ${acc.name},${total}\n`;
+  });
+  csv += `Beban,${expense}\n`;
+  accounts.filter(a => a.type === 'expense').forEach(acc => {
+    const total = transactions.filter(t => t.debitAccount === acc.id).reduce((s,t) => s + t.amount, 0);
+    if (total > 0) csv += `  ${acc.name},${total}\n`;
+  });
+  csv += `Laba Bersih,${profit}\n`;
+  downloadFile(csv, `laba_rugi_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+  showToast('📊 Ekspor Laba Rugi CSV berhasil!');
+}
+function exportIncomeStatementPDF() {
+  const income = transactions.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const expense = transactions.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const profit = income - expense;
+  let table = '<h2>Laporan Laba Rugi</h2><table><tr><th>Keterangan</th><th>Jumlah</th></tr>';
+  table += `<tr><td><strong>Pendapatan</strong></td><td>${fmtRp(income)}</td></tr>`;
+  accounts.filter(a => a.type === 'income').forEach(acc => {
+    const total = transactions.filter(t => t.creditAccount === acc.id).reduce((s,t) => s + t.amount, 0);
+    if (total > 0) table += `<tr><td>  ${acc.name}</td><td>${fmtRp(total)}</td></tr>`;
+  });
+  table += `<tr><td><strong>Beban</strong></td><td>${fmtRp(expense)}</td></tr>`;
+  accounts.filter(a => a.type === 'expense').forEach(acc => {
+    const total = transactions.filter(t => t.debitAccount === acc.id).reduce((s,t) => s + t.amount, 0);
+    if (total > 0) table += `<tr><td>  ${acc.name}</td><td>${fmtRp(total)}</td></tr>`;
+  });
+  table += `<tr><td><strong>Laba Bersih</strong></td><td style="font-weight:700;color:${profit>=0?'#059669':'#dc2626'}">${fmtRp(profit)}</td></tr>`;
+  table += '</table>';
+  const html = `<html><head><title>Laporan Laba Rugi</title><style>body{font-family:Arial;padding:40px;}h1{color:#1e3a5f;}table{width:100%;border-collapse:collapse;margin-top:20px;}th,td{border:1px solid #ddd;padding:8px;text-align:left;}th{background:#f1f5f9;}</style></head><body><h1>Laporan Laba Rugi</h1><p>Generated: ${new Date().toLocaleString()}</p>${table}</body></html>`;
+  downloadFile(html, `laba_rugi_${new Date().toISOString().slice(0,10)}.html`, 'text/html');
+  showToast('📄 Ekspor Laba Rugi PDF berhasil!');
+}
+function exportIncomeStatementGSheet() { exportIncomeStatementCSV(); }
+
+function exportBalanceSheetCSV() {
+  const aset = accounts.filter(a => a.type === 'asset');
+  const liab = accounts.filter(a => a.type === 'liability');
+  const eq = accounts.filter(a => a.type === 'equity');
+  const totalAset = aset.reduce((s,a) => s + a.balance, 0);
+  const totalLiab = Math.abs(liab.reduce((s,a) => s + a.balance, 0));
+  const totalEq = Math.abs(eq.reduce((s,a) => s + a.balance, 0));
+  const allIncome = transactions.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const allExpense = transactions.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const allProfit = allIncome - allExpense;
+  const totalPasiva = totalLiab + totalEq + allProfit;
+  let csv = 'AKTIVA (ASET)\n';
+  aset.forEach(a => csv += `${a.name},${a.balance}\n`);
+  csv += `TOTAL AKTIVA,${totalAset}\n\n`;
+  csv += 'PASIVA\n';
+  liab.forEach(a => csv += `${a.name},${Math.abs(a.balance)}\n`);
+  eq.forEach(a => csv += `${a.name},${Math.abs(a.balance)}\n`);
+  csv += `Laba Ditahan,${allProfit}\n`;
+  csv += `TOTAL PASIVA,${totalPasiva}\n`;
+  csv += `AKTIVA = PASIVA,${totalAset===totalPasiva?'BALANCE ✅':'TIDAK BALANCE ❌'}\n`;
+  downloadFile(csv, `neraca_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+  showToast('📊 Ekspor Neraca CSV berhasil!');
+}
+function exportBalanceSheetPDF() {
+  const aset = accounts.filter(a => a.type === 'asset');
+  const liab = accounts.filter(a => a.type === 'liability');
+  const eq = accounts.filter(a => a.type === 'equity');
+  const totalAset = aset.reduce((s,a) => s + a.balance, 0);
+  const totalLiab = Math.abs(liab.reduce((s,a) => s + a.balance, 0));
+  const totalEq = Math.abs(eq.reduce((s,a) => s + a.balance, 0));
+  const allIncome = transactions.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const allExpense = transactions.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const allProfit = allIncome - allExpense;
+  const totalPasiva = totalLiab + totalEq + allProfit;
+  let table = '<h2>⚖️ Neraca</h2><div style="display:flex;gap:40px;flex-wrap:wrap;"><div><h3>AKTIVA (ASET)</h3><table>';
+  aset.forEach(a => table += `<tr><td>${a.name}</td><td style="text-align:right">${fmtRp(a.balance)}</td></tr>`);
+  table += `<tr style="font-weight:bold;border-top:2px solid #333;"><td>TOTAL AKTIVA</td><td style="text-align:right">${fmtRp(totalAset)}</td></tr></table></div><div><h3>PASIVA</h3><table>`;
+  liab.forEach(a => table += `<tr><td>${a.name}</td><td style="text-align:right">${fmtRp(Math.abs(a.balance))}</td></tr>`);
+  eq.forEach(a => table += `<tr><td>${a.name}</td><td style="text-align:right">${fmtRp(Math.abs(a.balance))}</td></tr>`);
+  table += `<tr><td>Laba Ditahan</td><td style="text-align:right">${fmtRp(allProfit)}</td></tr>`;
+  table += `<tr style="font-weight:bold;border-top:2px solid #333;"><td>TOTAL PASIVA</td><td style="text-align:right">${fmtRp(totalPasiva)}</td></tr>`;
+  table += `<tr><td colspan="2" style="text-align:center;font-weight:bold;color:${totalAset===totalPasiva?'#059669':'#dc2626'}">${totalAset===totalPasiva ? '✅ AKTIVA = PASIVA (BALANCE)' : '❌ TIDAK BALANCE'}</td></tr>`;
+  table += '</table></div></div>';
+  const html = `<html><head><title>Neraca</title><style>body{font-family:Arial;padding:40px;}h1{color:#1e3a5f;}table{width:100%;border-collapse:collapse;margin-top:20px;}th,td{border:1px solid #ddd;padding:8px;text-align:left;}th{background:#f1f5f9;}</style></head><body><h1>Neraca</h1><p>Generated: ${new Date().toLocaleString()}</p>${table}</body></html>`;
+  downloadFile(html, `neraca_${new Date().toISOString().slice(0,10)}.html`, 'text/html');
+  showToast('📄 Ekspor Neraca PDF berhasil!');
+}
+function exportBalanceSheetGSheet() { exportBalanceSheetCSV(); }
+
+function exportAllReports() {
+  exportTransactionsCSV();
+  setTimeout(() => exportLedgerCSV(), 300);
+  setTimeout(() => exportIncomeStatementCSV(), 600);
+  setTimeout(() => exportBalanceSheetCSV(), 900);
+  showToast('📦 Semua laporan sedang diekspor!');
+}
+function exportFullJSON() {
+  const data = { transactions, accounts, exportedAt: new Date().toISOString() };
+  downloadFile(JSON.stringify(data, null, 2), `sikas_full_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+  showToast('📁 Ekspor JSON berhasil!');
+}
+function exportFullExcel() {
+  let csv = '=== DATA TRANSAKSI ===\nTanggal,Deskripsi,Kategori,Akun Debit,Akun Kredit,Jumlah\n';
+  transactions.forEach(t => { const d = getAccountById(t.debitAccount), c = getAccountById(t.creditAccount); csv += `${t.date},${t.description},${t.category},${d?d.name:'-'},${c?c.name:'-'},${t.amount}\n`; });
+  csv += '\n=== NERACA ===\n';
+  const aset = accounts.filter(a => a.type === 'asset'), liab = accounts.filter(a => a.type === 'liability'), eq = accounts.filter(a => a.type === 'equity');
+  const totalAset = aset.reduce((s,a) => s + a.balance, 0);
+  const totalLiab = Math.abs(liab.reduce((s,a) => s + a.balance, 0));
+  const totalEq = Math.abs(eq.reduce((s,a) => s + a.balance, 0));
+  const allIncome = transactions.filter(t => getAccountById(t.creditAccount)?.type === 'income').reduce((s,t) => s + t.amount, 0);
+  const allExpense = transactions.filter(t => getAccountById(t.debitAccount)?.type === 'expense').reduce((s,t) => s + t.amount, 0);
+  const allProfit = allIncome - allExpense;
+  const totalPasiva = totalLiab + totalEq + allProfit;
+  csv += 'AKTIVA (ASET)\n'; aset.forEach(a => csv += `${a.name},${a.balance}\n`); csv += `TOTAL AKTIVA,${totalAset}\n\n`;
+  csv += 'PASIVA\n'; liab.forEach(a => csv += `${a.name},${Math.abs(a.balance)}\n`); eq.forEach(a => csv += `${a.name},${Math.abs(a.balance)}\n`); csv += `Laba Ditahan,${allProfit}\n`; csv += `TOTAL PASIVA,${totalPasiva}\n`;
+  csv += `AKTIVA = PASIVA,${totalAset===totalPasiva?'BALANCE ✅':'TIDAK BALANCE ❌'}\n\n`;
+  csv += '=== LABA RUGI ===\nPENDAPATAN\n'; accounts.filter(a => a.type === 'income').forEach(acc => { const total = transactions.filter(t => t.creditAccount === acc.id).reduce((s,t) => s + t.amount, 0); csv += `${acc.name},${total}\n`; }); csv += `Total Pendapatan,${allIncome}\n\n`;
+  csv += 'BEBAN\n'; accounts.filter(a => a.type === 'expense').forEach(acc => { const total = transactions.filter(t => t.debitAccount === acc.id).reduce((s,t) => s + t.amount, 0); csv += `${acc.name},${total}\n`; }); csv += `Total Beban,${allExpense}\n\n`;
+  csv += `Laba Bersih,${allProfit}\n`;
+  downloadFile(csv, `sikas_lengkap_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+  showToast('📊 Ekspor Excel Lengkap berhasil!');
+}
+
+function resetSystem() {
+  if (confirm('⚠️ Reset semua data ke default?')) {
+    transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+    accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    updateAccountBalances();
+    saveAll();
+    showToast('✅ Sistem direset!');
+    const active = document.querySelector('#dashboardPage .nav-item.active');
+    const page = active?.getAttribute('onclick')?.match(/'(\w+)'/)?.[1] || 'dashboard';
+    switchPage(page, active);
+  }
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast-el');
+  if (!t) { t = document.createElement('div'); t.id = 'toast-el'; t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999;padding:10px 18px;border-radius:10px;background:#0f2035;color:#fff;font-family:Plus Jakarta Sans,sans-serif;font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,0.25);transform:translateY(80px);opacity:0;transition:all 0.3s ease;'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.transform = 'translateY(0)'; t.style.opacity = '1'; setTimeout(() => { t.style.transform = 'translateY(80px)'; t.style.opacity = '0'; }, 2500);
+}
+
+// ================================================================
+//  BONUS RUMUS
+// ================================================================
+window.SUM = function(data) { return data.reduce((s, v) => s + v, 0); };
+window.SUMIF = function(range, criteria, sumRange) {
+  let total = 0;
+  for (let i = 0; i < range.length; i++) { if (range[i] === criteria) total += sumRange[i]; }
+  return total;
+};
+window.SUMIFS = function(sumRange, criteriaRanges, criteriaList) {
+  let total = 0;
+  for (let i = 0; i < sumRange.length; i++) {
+    let match = true;
+    for (let j = 0; j < criteriaRanges.length; j++) {
+      if (criteriaRanges[j][i] !== criteriaList[j]) { match = false; break; }
+    }
+    if (match) total += sumRange[i];
+  }
+  return total;
+};
+window.COUNTIF = function(range, criteria) {
+  let count = 0;
+  for (let i = 0; i < range.length; i++) { if (range[i] === criteria) count++; }
+  return count;
+};
+window.IF = function(condition, trueVal, falseVal) { return condition ? trueVal : falseVal; };
+console.log('✅ Bonus Rumus Tersedia: SUM, SUMIF, SUMIFS, COUNTIF, IF');
+</script>
+</body>
+</html>
